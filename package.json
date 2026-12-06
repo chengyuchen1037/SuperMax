@@ -1,0 +1,89 @@
+{
+  "name": "dsh-supermax",
+  "version": "0.1.0",
+  "description": "Multi-round review and refinement plugin for DeepSeek Harness (dsh): composer toggle, automatic maximum reasoning effort, upfront acceptance criteria, and independent subagent review.",
+  "keywords": [
+    "deepseek",
+    "deepseek-harness",
+    "dsh",
+    "dsh-plugin",
+    "supermax",
+    "ai-agent",
+    "multi-agent",
+    "agent-orchestration",
+    "subagent-review",
+    "iterative-refinement",
+    "self-correction",
+    "test-time-compute",
+    "reasoning-effort",
+    "acceptance-testing",
+    "llm-evaluation",
+    "typescript"
+  ],
+  "homepage": "https://github.com/chengyuchen1037/SuperMax#readme",
+  "bugs": {
+    "url": "https://github.com/chengyuchen1037/SuperMax/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/chengyuchen1037/SuperMax.git"
+  },
+  "type": "module",
+  "license": "MIT",
+  "main": "dist/index.js",
+  "exports": {
+    ".": "./dist/index.js",
+    "./client": "./dist/client.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist/index.js",
+    "dist/client.js",
+    "cordis.patch.yml",
+    "README.md",
+    "README.en.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=24.9.0",
+    "dsh": ">=0.2.2-rc.5 <0.3.0"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-conversation"
+      ]
+    }
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "node --test \"test/**/*.test.ts\"",
+    "privacy": "node scripts/privacy-scan.mjs --all",
+    "check": "npm run typecheck && npm test && npm run build && npm run privacy",
+    "bench:selftest": "node bench/scripts/selftest.mjs",
+    "bench:smoke": "node bench/scripts/run-bench.mjs --preset smoke",
+    "bench:canary": "node bench/scripts/run-bench.mjs --preset canary",
+    "bench:quick": "node bench/scripts/run-bench.mjs --preset quick",
+    "bench:full": "node bench/scripts/run-bench.mjs --preset full",
+    "bench:charts": "node bench/scripts/render-docs-charts.mjs"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/cordis": "~4.1.0",
+    "@deepseek-ai/dsh-llm": "0.2.2-rc.5",
+    "@deepseek-ai/dsh-tools": "0.2.2-rc.5",
+    "zod": "^4.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.4",
+    "@types/react": "^18.3.32",
+    "esbuild": "^0.28.2",
+    "typescript": "^5.9.3",
+    "zod": "^4.6.7"
+  }
+}

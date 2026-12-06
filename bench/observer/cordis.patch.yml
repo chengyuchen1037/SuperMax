@@ -1,0 +1,6 @@
+- insert:
+    - id: smx-bench-observer
+      name: '@supermax/bench-observer'
+      config:
+        enabled: false
+        forceMaxEffort: false

@@ -1,0 +1,8 @@
+# Effort-only ablation (SuperMax loop disabled, reasoning effort pinned to max)
+- id: supermax
+  config:
+    defaultOn: false
+- id: smx-bench-observer
+  config:
+    enabled: true
+    forceMaxEffort: true

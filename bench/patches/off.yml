@@ -1,0 +1,8 @@
+# Ordinary single-turn baseline (SuperMax disabled)
+- id: supermax
+  config:
+    defaultOn: false
+- id: smx-bench-observer
+  config:
+    enabled: true
+    forceMaxEffort: false

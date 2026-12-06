@@ -1,0 +1,133 @@
+{
+  "benchmarkId": "supermax-bench",
+  "version": "0.1.0",
+  "description": "Low-token, deterministic quantitative benchmark suite for SuperMax orchestration.",
+  "modes": [
+    {
+      "id": "off",
+      "label": "SuperMax OFF (Default Effort)",
+      "patch": "patches/off.yml",
+      "role": "baseline",
+      "expectedEchoes": 0
+    },
+    {
+      "id": "off-max",
+      "label": "SuperMax OFF (Max Effort Only)",
+      "patch": "patches/off-max.yml",
+      "role": "ablation_effort",
+      "expectedEchoes": 0
+    },
+    {
+      "id": "default",
+      "label": "SuperMax Default (4 Echoes, pass >= 8.0)",
+      "patch": "patches/default.yml",
+      "role": "default",
+      "expectedEchoes": 4
+    },
+    {
+      "id": "echo-6",
+      "label": "SuperMax 6-Echo (6 Echoes, pass >= 8.0)",
+      "patch": "patches/echo-6.yml",
+      "role": "ablation_echoes",
+      "expectedEchoes": 6
+    },
+    {
+      "id": "deep",
+      "label": "SuperMax Deep (6 Echoes, pass >= 9.0)",
+      "patch": "patches/deep.yml",
+      "role": "extended",
+      "expectedEchoes": 6
+    }
+  ],
+  "tasks": [
+    {
+      "id": "ro-01-canary-sched",
+      "title": "Microservice Rollout Schedule & Audit",
+      "domain": "rule_opt",
+      "dir": "tasks/ro-01-canary-sched",
+      "deliverables": ["release_plan.json"],
+      "timeoutSec": 420
+    },
+    {
+      "id": "ro-02-tariff-ledger",
+      "title": "Multi-Region Cloud Billing & Commitment Shift",
+      "domain": "rule_opt",
+      "dir": "tasks/ro-02-tariff-ledger",
+      "deliverables": ["settlement.json"],
+      "timeoutSec": 420
+    },
+    {
+      "id": "ct-01-incident-brief",
+      "title": "12-Sentence Constrained Postmortem Brief",
+      "domain": "constrained_text",
+      "dir": "tasks/ct-01-incident-brief",
+      "deliverables": ["postmortem_brief.md"],
+      "timeoutSec": 360
+    },
+    {
+      "id": "ct-02-bilingual-grid",
+      "title": "Fixed-Length Chinese Architecture Matrix",
+      "domain": "constrained_text",
+      "dir": "tasks/ct-02-bilingual-grid",
+      "deliverables": ["arch_matrix.json"],
+      "timeoutSec": 360
+    },
+    {
+      "id": "sc-01-cron-window",
+      "title": "Extended Cron & DST Occurrence Matcher",
+      "domain": "spec_code",
+      "dir": "tasks/sc-01-cron-window",
+      "deliverables": ["cron_matcher.mjs"],
+      "timeoutSec": 480
+    },
+    {
+      "id": "sc-02-reactive-dag",
+      "title": "Transactional Reactive Formula Sheet",
+      "domain": "spec_code",
+      "dir": "tasks/sc-02-reactive-dag",
+      "deliverables": ["reactive_sheet.mjs"],
+      "timeoutSec": 480
+    }
+  ],
+  "presets": {
+    "smoke": {
+      "description": "2-mode sanity check (1 task x 2 modes x 1 repeat)",
+      "tasks": ["ro-01-canary-sched"],
+      "modes": ["off", "default"],
+      "repeats": 1
+    },
+    "canary": {
+      "description": "3-tier progression check on single canary task (1 task x 3 modes x 1 repeat)",
+      "tasks": ["ro-01-canary-sched"],
+      "modes": ["off", "default", "deep"],
+      "repeats": 1
+    },
+    "quick": {
+      "description": "Cross-domain 3-tier suite (3 tasks x 3 modes x 1 repeat)",
+      "tasks": ["ro-01-canary-sched", "ct-01-incident-brief", "sc-01-cron-window"],
+      "modes": ["off", "default", "deep"],
+      "repeats": 1
+    },
+    "full": {
+      "description": "Full 6-task x 5-mode suite with 3 repeats",
+      "tasks": [
+        "ro-01-canary-sched",
+        "ro-02-tariff-ledger",
+        "ct-01-incident-brief",
+        "ct-02-bilingual-grid",
+        "sc-01-cron-window",
+        "sc-02-reactive-dag"
+      ],
+      "modes": ["off", "off-max", "default", "echo-6", "deep"],
+      "repeats": 3
+    }
+  },
+  "targetThresholds": {
+    "minDefaultGainOverOff": 15.0,
+    "minDefaultGainOverMaxAblation": 10.0,
+    "minDeepGainOverDefault": 5.0,
+    "minDefaultStrictPassRate": 0.75,
+    "maxFalseAcceptRate": 0.05,
+    "maxEchoRegressionRate": 0.15
+  }
+}

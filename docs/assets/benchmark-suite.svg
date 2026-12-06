@@ -1,0 +1,145 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 446" width="960" height="446" role="img" aria-label="内置定量评测套件（6 道任务 · 本地脚本自动判分）">
+  <rect x="0.75" y="0.75" width="958.5" height="444.5" rx="16" fill="#FAF9F6" stroke="#E8E4DC" stroke-width="1.5"/>
+
+  <text x="28" y="34" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="16" font-weight="700" fill="#1F1E1D">内置定量评测套件（6 道任务 · 本地脚本自动判分）</text>
+  <text x="28" y="54" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="11.5" fill="#6B6660">支持在同一模型下横向对比「未开启 / 默认 4 轮 / 深度 6 轮」的完成质量与 Token 消耗</text>
+
+  <rect x="24" y="70" width="560" height="354" rx="12" fill="#FFFFFF" stroke="#E8E4DC"/>
+  <text x="38" y="94" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="13" font-weight="700" fill="#1F1E1D">6 道测试题三层分值标尺（0–100 分）</text>
+
+  <circle cx="44" cy="114" r="4.5" fill="#8C857B"/>
+  <text x="53" y="117.5" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="10" fill="#57524C">单轮初稿 (66.5)</text>
+  <circle cx="206" cy="114" r="4.5" fill="#D97757"/>
+  <text x="215" y="117.5" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="10" fill="#57524C">可行解 (87.5)</text>
+  <circle cx="364" cy="114" r="4.5" fill="#2E6F65"/>
+  <text x="373" y="117.5" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="10" fill="#57524C">最优解 (100.0)</text>
+
+  <line x1="258.0" y1="132" x2="258.0" y2="366" stroke="#ECE8DF" stroke-dasharray="3,3"/><text x="258.0" y="382" text-anchor="middle" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="10" fill="#8A847D">40</text>
+  <line x1="332.5" y1="132" x2="332.5" y2="366" stroke="#ECE8DF" stroke-dasharray="3,3"/><text x="332.5" y="382" text-anchor="middle" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="10" fill="#8A847D">55</text>
+  <line x1="407.0" y1="132" x2="407.0" y2="366" stroke="#ECE8DF" stroke-dasharray="3,3"/><text x="407.0" y="382" text-anchor="middle" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="10" fill="#8A847D">70</text>
+  <line x1="481.5" y1="132" x2="481.5" y2="366" stroke="#ECE8DF" stroke-dasharray="3,3"/><text x="481.5" y="382" text-anchor="middle" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="10" fill="#8A847D">85</text>
+  <line x1="556.0" y1="132" x2="556.0" y2="366" stroke="#ECE8DF" stroke-dasharray="none"/><text x="556.0" y="382" text-anchor="middle" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="10" fill="#8A847D">100</text>
+  
+    <text x="38" y="152" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="10.2" font-weight="600" fill="#1F1E1D">ro-01-canary-sched</text>
+    <rect x="182" y="139" width="56" height="17" rx="4" fill="#FDF3EC"/>
+    <text x="210" y="151" text-anchor="middle" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="9" font-weight="600" fill="#B85C3E">规则优化</text>
+
+    <line x1="343.0" y1="148" x2="473.2" y2="148" stroke="#C9C2B8" stroke-width="3" stroke-linecap="round"/>
+    <line x1="473.2" y1="148" x2="556.0" y2="148" stroke="#D97757" stroke-width="3" stroke-linecap="round"/>
+
+    <circle cx="343.0" cy="148" r="5" fill="#8C857B" stroke="#FFFFFF" stroke-width="1.6"/>
+    <text x="343.0" y="139" text-anchor="middle" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="9.2" font-weight="600" fill="#6B6660">57.1</text>
+
+    <circle cx="473.2" cy="148" r="5.2" fill="#D97757" stroke="#FFFFFF" stroke-width="1.6"/>
+    <text x="473.2" y="164" text-anchor="middle" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="9.2" font-weight="700" fill="#B85C3E">83.3</text>
+
+    <circle cx="556.0" cy="148" r="5.5" fill="#2E6F65" stroke="#FFFFFF" stroke-width="1.6"/>
+
+    <text x="38" y="192" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="10.2" font-weight="600" fill="#1F1E1D">ro-02-tariff-ledger</text>
+    <rect x="182" y="179" width="56" height="17" rx="4" fill="#FDF3EC"/>
+    <text x="210" y="191" text-anchor="middle" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="9" font-weight="600" fill="#B85C3E">规则优化</text>
+
+    <line x1="421.9" y1="188" x2="451.7" y2="188" stroke="#C9C2B8" stroke-width="3" stroke-linecap="round"/>
+    <line x1="451.7" y1="188" x2="556.0" y2="188" stroke="#D97757" stroke-width="3" stroke-linecap="round"/>
+
+    <circle cx="421.9" cy="188" r="5" fill="#8C857B" stroke="#FFFFFF" stroke-width="1.6"/>
+    <text x="421.9" y="179" text-anchor="middle" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="9.2" font-weight="600" fill="#6B6660">73.0</text>
+
+    <circle cx="451.7" cy="188" r="5.2" fill="#D97757" stroke="#FFFFFF" stroke-width="1.6"/>
+    <text x="451.7" y="204" text-anchor="middle" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="9.2" font-weight="700" fill="#B85C3E">79.0</text>
+
+    <circle cx="556.0" cy="188" r="5.5" fill="#2E6F65" stroke="#FFFFFF" stroke-width="1.6"/>
+
+    <text x="38" y="232" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="10.2" font-weight="600" fill="#1F1E1D">ct-01-incident-brief</text>
+    <rect x="182" y="219" width="56" height="17" rx="4" fill="#EEF5F3"/>
+    <text x="210" y="231" text-anchor="middle" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="9" font-weight="600" fill="#2E6F65">受限写作</text>
+
+    <line x1="316.3" y1="228" x2="532.3" y2="228" stroke="#C9C2B8" stroke-width="3" stroke-linecap="round"/>
+    <line x1="532.3" y1="228" x2="556.0" y2="228" stroke="#D97757" stroke-width="3" stroke-linecap="round"/>
+
+    <circle cx="316.3" cy="228" r="5" fill="#8C857B" stroke="#FFFFFF" stroke-width="1.6"/>
+    <text x="316.3" y="219" text-anchor="middle" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="9.2" font-weight="600" fill="#6B6660">51.7</text>
+
+    <circle cx="532.3" cy="228" r="5.2" fill="#D97757" stroke="#FFFFFF" stroke-width="1.6"/>
+    <text x="532.3" y="244" text-anchor="middle" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="9.2" font-weight="700" fill="#B85C3E">95.2</text>
+
+    <circle cx="556.0" cy="228" r="5.5" fill="#2E6F65" stroke="#FFFFFF" stroke-width="1.6"/>
+
+    <text x="38" y="272" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="10.2" font-weight="600" fill="#1F1E1D">ct-02-bilingual-grid</text>
+    <rect x="182" y="259" width="56" height="17" rx="4" fill="#EEF5F3"/>
+    <text x="210" y="271" text-anchor="middle" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="9" font-weight="600" fill="#2E6F65">受限写作</text>
+
+    <line x1="391.7" y1="268" x2="481.5" y2="268" stroke="#C9C2B8" stroke-width="3" stroke-linecap="round"/>
+    <line x1="481.5" y1="268" x2="556.0" y2="268" stroke="#D97757" stroke-width="3" stroke-linecap="round"/>
+
+    <circle cx="391.7" cy="268" r="5" fill="#8C857B" stroke="#FFFFFF" stroke-width="1.6"/>
+    <text x="391.7" y="259" text-anchor="middle" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="9.2" font-weight="600" fill="#6B6660">66.9</text>
+
+    <circle cx="481.5" cy="268" r="5.2" fill="#D97757" stroke="#FFFFFF" stroke-width="1.6"/>
+    <text x="481.5" y="284" text-anchor="middle" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="9.2" font-weight="700" fill="#B85C3E">85.0</text>
+
+    <circle cx="556.0" cy="268" r="5.5" fill="#2E6F65" stroke="#FFFFFF" stroke-width="1.6"/>
+
+    <text x="38" y="312" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="10.2" font-weight="600" fill="#1F1E1D">sc-01-cron-window</text>
+    <rect x="182" y="299" width="56" height="17" rx="4" fill="#EFF2F6"/>
+    <text x="210" y="311" text-anchor="middle" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="9" font-weight="600" fill="#485B73">代码实现</text>
+
+    <line x1="402.1" y1="308" x2="485.0" y2="308" stroke="#C9C2B8" stroke-width="3" stroke-linecap="round"/>
+    <line x1="485.0" y1="308" x2="556.0" y2="308" stroke="#D97757" stroke-width="3" stroke-linecap="round"/>
+
+    <circle cx="402.1" cy="308" r="5" fill="#8C857B" stroke="#FFFFFF" stroke-width="1.6"/>
+    <text x="402.1" y="299" text-anchor="middle" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="9.2" font-weight="600" fill="#6B6660">69.0</text>
+
+    <circle cx="485.0" cy="308" r="5.2" fill="#D97757" stroke="#FFFFFF" stroke-width="1.6"/>
+    <text x="485.0" y="324" text-anchor="middle" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="9.2" font-weight="700" fill="#B85C3E">85.7</text>
+
+    <circle cx="556.0" cy="308" r="5.5" fill="#2E6F65" stroke="#FFFFFF" stroke-width="1.6"/>
+
+    <text x="38" y="352" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="10.2" font-weight="600" fill="#1F1E1D">sc-02-reactive-dag</text>
+    <rect x="182" y="339" width="56" height="17" rx="4" fill="#EFF2F6"/>
+    <text x="210" y="351" text-anchor="middle" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="9" font-weight="600" fill="#485B73">代码实现</text>
+
+    <line x1="463.8" y1="348" x2="538.3" y2="348" stroke="#C9C2B8" stroke-width="3" stroke-linecap="round"/>
+    <line x1="538.3" y1="348" x2="556.0" y2="348" stroke="#D97757" stroke-width="3" stroke-linecap="round"/>
+
+    <circle cx="463.8" cy="348" r="5" fill="#8C857B" stroke="#FFFFFF" stroke-width="1.6"/>
+    <text x="463.8" y="339" text-anchor="middle" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="9.2" font-weight="600" fill="#6B6660">81.4</text>
+
+    <circle cx="538.3" cy="348" r="5.2" fill="#D97757" stroke="#FFFFFF" stroke-width="1.6"/>
+    <text x="538.3" y="364" text-anchor="middle" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="9.2" font-weight="700" fill="#B85C3E">96.4</text>
+
+    <circle cx="556.0" cy="348" r="5.5" fill="#2E6F65" stroke="#FFFFFF" stroke-width="1.6"/>
+
+  <text x="304" y="410" text-anchor="middle" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="10" fill="#6B6660">总分构成：基础规则 (40) + 进阶约束与对账 (35) + 全局最优/边界覆盖 (25)</text>
+
+  <rect x="600" y="70" width="336" height="354" rx="12" fill="#FFFFFF" stroke="#E8E4DC"/>
+  <text x="614" y="94" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="13" font-weight="700" fill="#1F1E1D">五组对照模式与预设档位</text>
+  <text x="614" y="113" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="10.2" fill="#6B6660">统一统计主会话与评审子会话总 Token 消耗</text>
+
+  <rect x="614" y="126" width="304" height="72" rx="8" fill="#FAF9F6" stroke="#ECE8DF"/>
+  <text x="626" y="146" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="10" font-weight="600" fill="#4A4641">off · off-max · default · echo-6 · deep</text>
+  <text x="626" y="166" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="9.8" fill="#6B6660">覆盖未开启、仅拉高推理档位、默认 4 轮</text>
+  <text x="626" y="184" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="9.8" fill="#6B6660">与 6 轮深度迭代，自动生成报告与对比图</text>
+
+  <text x="614" y="222" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="12" font-weight="700" fill="#1F1E1D">按需运行评测档位</text>
+  
+    <rect x="614" y="236" width="304" height="38" rx="7" fill="#FAF9F6" stroke="#ECE8DF"/>
+    <text x="624" y="251" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="10.2" font-weight="700" fill="#1F1E1D">bench:smoke</text>
+    <text x="908" y="251" text-anchor="end" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="9.8" font-weight="700" fill="#2E6F65">快速冒烟</text>
+    <text x="624" y="267" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="9.8" fill="#6B6660">1 题 × 2 模式（off / default）</text>
+
+    <rect x="614" y="280" width="304" height="38" rx="7" fill="#FDF6F2" stroke="#F0D5C8"/>
+    <text x="624" y="295" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="10.2" font-weight="700" fill="#B85C3E">bench:canary</text>
+    <text x="908" y="295" text-anchor="end" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="9.8" font-weight="700" fill="#2E6F65">三档对比</text>
+    <text x="624" y="311" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="9.8" fill="#6B6660">1 题 × 3 模式（off / default / deep）</text>
+
+    <rect x="614" y="324" width="304" height="38" rx="7" fill="#FAF9F6" stroke="#ECE8DF"/>
+    <text x="624" y="339" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="10.2" font-weight="700" fill="#1F1E1D">bench:quick</text>
+    <text x="908" y="339" text-anchor="end" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="9.8" font-weight="700" fill="#2E6F65">日常调优</text>
+    <text x="624" y="355" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="9.8" fill="#6B6660">3 类各 1 题 × 3 模式</text>
+
+    <rect x="614" y="368" width="304" height="38" rx="7" fill="#FAF9F6" stroke="#ECE8DF"/>
+    <text x="624" y="383" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="10.2" font-weight="700" fill="#1F1E1D">bench:full</text>
+    <text x="908" y="383" text-anchor="end" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="9.8" font-weight="700" fill="#2E6F65">完整评测</text>
+    <text x="624" y="399" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="9.8" fill="#6B6660">全部 6 题 × 5 模式 × 3 次重复</text>
+</svg>

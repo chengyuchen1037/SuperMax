@@ -1,0 +1,12 @@
+# Default SuperMax configuration (minEchoes=4, passScore=8.0)
+- id: supermax
+  config:
+    defaultOn: true
+    tokenMultiplier: 4
+    minEchoes: 4
+    softMaxEchoes: 8
+    passScore: 8
+- id: smx-bench-observer
+  config:
+    enabled: true
+    forceMaxEffort: false

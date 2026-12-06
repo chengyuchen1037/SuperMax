@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 304" width="960" height="304" role="img" aria-label="SuperMax Banner">
+  <defs>
+    <linearGradient id="smxPillGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#8A3114"/>
+      <stop offset="32%" stop-color="#C85D39"/>
+      <stop offset="68%" stop-color="#F6BE89"/>
+      <stop offset="100%" stop-color="#B85232"/>
+    </linearGradient>
+    <radialGradient id="smxGlow" cx="78%" cy="22%" r="48%">
+      <stop offset="0%" stop-color="#D97757" stop-opacity="0.13"/>
+      <stop offset="100%" stop-color="#FAF9F6" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <rect x="0.75" y="0.75" width="958.5" height="302.5" rx="18" fill="#FAF9F6" stroke="#E8E4DC" stroke-width="1.5"/>
+  <rect x="1.5" y="1.5" width="957" height="301" rx="17" fill="url(#smxGlow)"/>
+
+  <!-- Left Identity Block -->
+  <rect x="36" y="26" width="228" height="22" rx="11" fill="#D97757" fill-opacity="0.12"/>
+  <text x="48" y="40.5" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="10" font-weight="700" letter-spacing="0.5" fill="#B85C3E">PLUGIN FOR DEEPSEEK HARNESS</text>
+
+  <text x="36" y="82" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="32" font-weight="800" letter-spacing="-0.5" fill="#1F1E1D">SuperMax</text>
+  <rect x="214" y="61" width="66" height="24" rx="7" fill="#EFECE6" stroke="#E2DDD3"/>
+  <text x="247" y="77" text-anchor="middle" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="11" font-weight="600" fill="#57524C">v0.1.0</text>
+
+  <text x="36" y="116" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="12" fill="#57524C">Multi-round review and refinement workflow for complex tasks:</text>
+  <text x="36" y="138" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="12" fill="#57524C">Plans acceptance criteria upfront and iterates with an independent reviewer.</text>
+
+  <!-- Right Composer UI Mockup Card -->
+  <rect x="504" y="28" width="420" height="114" rx="14" fill="#FFFFFF" stroke="#E4DFD5" stroke-width="1.3"/>
+  <text x="522" y="56" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="12" fill="#8A847D">Refactor auth middleware and add edge-case tests...</text>
+  <line x1="522" y1="75" x2="906" y2="75" stroke="#F1EEE8" stroke-width="1"/>
+
+  <rect x="522" y="90" width="96" height="28" rx="14" fill="url(#smxPillGrad)" stroke="#F6E3D4" stroke-width="1.4"/>
+  <rect x="523.5" y="91.5" width="93" height="25" rx="12.5" fill="none" stroke="#FFF9F3" stroke-opacity="0.45" stroke-width="2"/>
+  <g transform="translate(532, 97)" fill="#FFFDF9">
+    <path d="M9.2 1.5 3.6 9h3.7l-.9 5.5L12.4 7H8.6l.6-5.5Z"/>
+  </g>
+  <text x="551" y="108.5" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="12" font-weight="700" fill="#FFFDF9">SuperMax</text>
+
+  <text x="628" y="108.5" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="11" font-weight="600" fill="#B85C3E">Echo 2</text>
+
+  <rect x="816" y="91" width="90" height="26" rx="8" fill="#F5F3EE" stroke="#E5E0D6"/>
+  <text x="861" y="107.5" text-anchor="middle" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="10" font-weight="600" fill="#4A4641">Flash · Max</text>
+
+  
+    <rect x="36" y="172" width="210" height="106" rx="12" fill="#FFFFFF" stroke="#E8E4DC" stroke-width="1.2"/>
+    <rect x="50" y="186" width="28" height="18" rx="5" fill="#6B6660" fill-opacity="0.13"/>
+    <text x="64" y="198.5" text-anchor="middle" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="10" font-weight="700" fill="#6B6660">01</text>
+    <text x="84" y="199" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="12" font-weight="700" fill="#1F1E1D">Top Reasoning</text>
+    <text x="50" y="228" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="11" fill="#6B6660">Selects highest effort tier</text>
+    <text x="50" y="248" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="11" fill="#6B6660">Restores prior tier on OFF</text>
+    <path d="M 250 225 L 258 225" stroke="#C9C2B8" stroke-width="1.6" stroke-linecap="round"/><path d="M 255 221.5 L 259.5 225 L 255 228.5" fill="none" stroke="#C9C2B8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <rect x="262" y="172" width="210" height="106" rx="12" fill="#FFFFFF" stroke="#E8E4DC" stroke-width="1.2"/>
+    <rect x="276" y="186" width="28" height="18" rx="5" fill="#C96442" fill-opacity="0.13"/>
+    <text x="290" y="198.5" text-anchor="middle" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="10" font-weight="700" fill="#C96442">02</text>
+    <text x="310" y="199" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="12" font-weight="700" fill="#1F1E1D">Upfront Criteria</text>
+    <text x="276" y="228" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="11" fill="#6B6660">Defines steps &amp; rubrics</text>
+    <text x="276" y="248" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="11" fill="#6B6660">Keeps criteria fixed all run</text>
+    <path d="M 476 225 L 484 225" stroke="#C9C2B8" stroke-width="1.6" stroke-linecap="round"/><path d="M 481 221.5 L 485.5 225 L 481 228.5" fill="none" stroke="#C9C2B8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <rect x="488" y="172" width="210" height="106" rx="12" fill="#FFFFFF" stroke="#E8E4DC" stroke-width="1.2"/>
+    <rect x="502" y="186" width="28" height="18" rx="5" fill="#D97757" fill-opacity="0.13"/>
+    <text x="516" y="198.5" text-anchor="middle" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="10" font-weight="700" fill="#D97757">03</text>
+    <text x="536" y="199" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="12" font-weight="700" fill="#1F1E1D">Independent Review</text>
+    <text x="502" y="228" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="11" fill="#6B6660">Fresh-context subagent check</text>
+    <text x="502" y="248" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="11" fill="#6B6660">Returns concrete fix items</text>
+    <path d="M 702 225 L 710 225" stroke="#C9C2B8" stroke-width="1.6" stroke-linecap="round"/><path d="M 707 221.5 L 711.5 225 L 707 228.5" fill="none" stroke="#C9C2B8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <rect x="714" y="172" width="210" height="106" rx="12" fill="#FFFFFF" stroke="#E8E4DC" stroke-width="1.2"/>
+    <rect x="728" y="186" width="28" height="18" rx="5" fill="#2E6F65" fill-opacity="0.13"/>
+    <text x="742" y="198.5" text-anchor="middle" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="10" font-weight="700" fill="#2E6F65">04</text>
+    <text x="762" y="199" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="12" font-weight="700" fill="#1F1E1D">Verified Delivery</text>
+    <text x="728" y="228" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="11" fill="#6B6660">Runs at least 4 review rounds</text>
+    <text x="728" y="248" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="11" fill="#6B6660">Delivers once all checks pass</text>
+    
+</svg>

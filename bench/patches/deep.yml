@@ -1,0 +1,12 @@
+# Deep mode: extended loop count + stricter pass score (minEchoes=6, passScore=9.0)
+- id: supermax
+  config:
+    defaultOn: true
+    tokenMultiplier: 6
+    minEchoes: 6
+    softMaxEchoes: 10
+    passScore: 9
+- id: smx-bench-observer
+  config:
+    enabled: true
+    forceMaxEffort: false

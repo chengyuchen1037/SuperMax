@@ -1,0 +1,62 @@
+# ---- Dependencies & build output ----
+node_modules/
+dist/
+lib/
+!bench/lib/
+!bench/lib/**
+build/
+coverage/
+*.tsbuildinfo
+.turbo/
+.cache/
+
+# ---- Local dev environment / machine-specific (NEVER commit) ----
+.env
+.env.*
+!.env.example
+*.local
+*.local.*
+.local/
+local/
+.dev/
+dev-home/
+.dsh/
+.dsh-*/
+.dsh-secrets
+.dsh-tui/
+*.secret
+*.secrets
+secrets/
+credentials*
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Local dsh profiles / configs pointing at absolute paths
+dsh.local.yml
+dsh.local.yaml
+*.profile.local.*
+config.local.*
+
+# Session logs, transcripts, traces produced during manual testing
+*.log
+logs/
+sessions/
+transcripts/
+traces/
+*.jsonl
+tmp/
+temp/
+scratch/
+shots/
+bench/results/
+bench/.runs/
+
+# ---- Editors / OS ----
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+desktop.ini
