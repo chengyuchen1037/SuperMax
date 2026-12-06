@@ -1,6 +1,6 @@
 {
   "name": "@supermax/bench-observer",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "type": "module",
   "description": "Benchmark observer plugin for dsh-supermax: snapshots workspace deliverables per review round and supports reasoning-effort ablation.",

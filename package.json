@@ -1,6 +1,6 @@
 {
   "name": "dsh-supermax",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Multi-round review and refinement plugin for DeepSeek Harness (dsh): composer toggle, automatic maximum reasoning effort, upfront acceptance criteria, and independent subagent review.",
   "author": "chengyuchen1037",
   "keywords": [

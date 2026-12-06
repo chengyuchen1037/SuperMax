@@ -139,9 +139,9 @@ export default {
             <span className="smx_clip" aria-hidden="true">
               <span className="smx_wave_base" />
               <span className="smx_wave_overtake" />
+              <span className="smx_frost_rim" />
+              <span className="smx_frost_grain" />
             </span>
-            <span className="smx_frost_rim" aria-hidden="true" />
-            <span className="smx_frost_grain" aria-hidden="true" />
             <span className="smx_fg">
               <BoltIcon />
               <span className="smx_label">{t('button.label')}</span>

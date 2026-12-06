@@ -12,6 +12,7 @@ const repoRoot = resolve(benchRoot, '..')
 const assetsDir = join(repoRoot, 'docs', 'assets')
 mkdirSync(assetsDir, { recursive: true })
 
+const pkg = JSON.parse(readFileSync(join(repoRoot, 'package.json'), 'utf8'))
 const manifest = JSON.parse(readFileSync(join(benchRoot, 'manifest.json'), 'utf8'))
 
 const FONT = "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif"
@@ -101,7 +102,7 @@ function renderHeroBanner(lang) {
 
   <text x="36" y="82" font-family="${FONT}" font-size="32" font-weight="800" letter-spacing="-0.5" fill="#1F1E1D">SuperMax</text>
   <rect x="214" y="61" width="66" height="24" rx="7" fill="#EFECE6" stroke="#E2DDD3"/>
-  <text x="247" y="77" text-anchor="middle" font-family="${MONO}" font-size="11" font-weight="600" fill="#57524C">v0.1.0</text>
+  <text x="247" y="77" text-anchor="middle" font-family="${MONO}" font-size="11" font-weight="600" fill="#57524C">v${esc(pkg.version)}</text>
 
   <text x="36" y="116" font-family="${FONT}" font-size="12" fill="#57524C">${esc(subtitle1)}</text>
   <text x="36" y="138" font-family="${FONT}" font-size="12" fill="#57524C">${esc(subtitle2)}</text>

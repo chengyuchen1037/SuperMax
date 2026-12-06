@@ -2,7 +2,7 @@
 
 <div align="center">
 
-[![version](https://img.shields.io/badge/version-0.1.0-D97757?style=flat-square)](package.json)
+[![version](https://img.shields.io/badge/version-0.1.1-D97757?style=flat-square)](package.json)
 [![dsh](https://img.shields.io/badge/dsh-%3E%3D0.2.2--rc.5-B85C3E?style=flat-square)](https://github.com/deepseek-ai/deepseek-harness)
 [![Node](https://img.shields.io/badge/node-%3E%3D24.9.0-2E6F65?style=flat-square)](https://nodejs.org)
 [![License: MIT](https://img.shields.io/badge/license-MIT-57524C?style=flat-square)](LICENSE)
