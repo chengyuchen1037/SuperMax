@@ -1,8 +1,6 @@
+![SuperMax — Multi-Round Review & Delivery Plugin for DeepSeek Harness](docs/assets/hero-banner.en.svg)
+
 <div align="center">
-
-<img src="docs/assets/hero-banner.en.svg" alt="SuperMax — Multi-Round Review & Delivery Plugin for DeepSeek Harness" width="100%" />
-
-<br />
 
 [![version](https://img.shields.io/badge/version-0.1.0-D97757?style=flat-square)](package.json)
 [![dsh](https://img.shields.io/badge/dsh-%3E%3D0.2.2--rc.5-B85C3E?style=flat-square)](https://github.com/deepseek-ai/deepseek-harness)
@@ -36,9 +34,9 @@ Standard single-turn chat optimizes for fast first-draft responses, which often 
 
 ## How It Works
 
-<p align="center">
-  <img src="docs/assets/architecture-flow.en.svg" alt="SuperMax Execution & Review Workflow" width="100%" />
-</p>
+![SuperMax Composer Control Comparison (OFF vs Active Flowing ON)](docs/assets/composer-toggle-demo.en.webp)
+
+![SuperMax Execution & Review Workflow](docs/assets/architecture-flow.en.svg)
 
 - **Frosted Flowing Toggle & Minimal Counter**: Mounts into `conversation.input.left` on Web and Desktop. Displays a clear token-cost warning when OFF, and switches on activation to a frosted-rim horizontal liquid animation paired with a minimal `Echo 0`, `Echo 1`, ... progress counter (respecting `prefers-reduced-motion`).
 - **Automatic Top Reasoning Effort & Restore**: Dynamically selects the highest reasoning tier supported by the current model adapter, keeps it active across mid-session model switches, and restores the prior setting when turned off.
@@ -51,9 +49,7 @@ Standard single-turn chat optimizes for fast first-draft responses, which often 
 
 The [`bench/`](bench/README.md) directory provides a built-in 6-task evaluation suite spanning rule calculation, constrained writing, and code synthesis. Tasks are graded by local deterministic Python scripts to compare completion quality and full-tree token usage across `off`, `default` (`4` echoes), and `deep` (`6` echoes) modes:
 
-<p align="center">
-  <img src="docs/assets/benchmark-suite.en.svg" alt="Built-In Quantitative Benchmark Suite" width="100%" />
-</p>
+![Built-In Quantitative Benchmark Suite](docs/assets/benchmark-suite.en.svg)
 
 ---
 
@@ -64,18 +60,32 @@ The [`bench/`](bench/README.md) directory provides a built-in 6-task evaluation 
 - Node.js `>= 24.9.0`
 - `@deepseek-ai/dsh` `>= 0.2.2-rc.5 < 0.3.0`
 
-### 1. Build & Install
+### 1. Install
+
+#### Option 1: Install from npm (Recommended)
+
+- **DSH Desktop**: Open **Plugins → Add plugin** in the sidebar, enter `dsh-supermax`, and enable it.
+- **DSH Web / CLI Profile**:
+
+```sh
+# Install into a target dsh profile (e.g. web)
+dsh plugin --profile web add dsh-supermax
+```
+
+> Note: `dsh plugin --profile web` installs into the `web` profile only and does not appear in DSH Desktop. On Desktop, install via **Plugins → Add plugin** inside the app.
+
+#### Option 2: Build & Install from Source (Development)
 
 ```sh
 git clone https://github.com/chengyuchen1037/SuperMax.git
 cd SuperMax
 npm install && npm run build
 
-# Register in a target dsh profile (e.g. web)
+# Link into a target dsh profile (e.g. web)
 dsh plugin --profile web add .
 ```
 
-To remove the plugin:
+To remove the plugin, uninstall it from the Plugins page or run:
 
 ```sh
 dsh plugin --profile web remove dsh-supermax
@@ -148,8 +158,10 @@ SuperMax/
 │   └── shared/        # Shared constants
 ├── bench/             # Quantitative benchmark suite, snapshot observer & SVG report generator
 ├── test/              # Unit tests & E2E verification scripts
-├── docs/assets/       # Bilingual SVG figures for documentation
+├── docs/              # DSH plugin detail docs (DETAIL*.md) & bilingual SVG figures (assets/)
+├── locale/            # Bilingual display metadata for DSH Plugins UI (en.json / zh.json)
 ├── scripts/           # Build bundler & privacy scanner
+├── icon.svg           # Plugin icon
 ├── AGENT.md           # Development & repository guidelines
 └── cordis.patch.yml   # dsh bundle patch manifest
 ```

@@ -1,8 +1,6 @@
+![SuperMax — DeepSeek Harness 多轮审阅交付插件](docs/assets/hero-banner.svg)
+
 <div align="center">
-
-<img src="docs/assets/hero-banner.svg" alt="SuperMax — DeepSeek Harness 多轮审阅交付插件" width="100%" />
-
-<br />
 
 [![version](https://img.shields.io/badge/version-0.1.0-D97757?style=flat-square)](package.json)
 [![dsh](https://img.shields.io/badge/dsh-%3E%3D0.2.2--rc.5-B85C3E?style=flat-square)](https://github.com/deepseek-ai/deepseek-harness)
@@ -36,9 +34,9 @@
 
 ## 工作流程
 
-<p align="center">
-  <img src="docs/assets/architecture-flow.svg" alt="SuperMax 工作流程与组件协作" width="100%" />
-</p>
+![SuperMax 客户端输入栏开关对比（未开启 vs 开启流光态）](docs/assets/composer-toggle-demo.webp)
+
+![SuperMax 工作流程与组件协作](docs/assets/architecture-flow.svg)
 
 - **流光胶囊开关与简洁状态提示**：挂载于 Web 与 Desktop 输入栏左侧（`conversation.input.left`）。未开启时提示 `注意：开启将极大增加token消耗`；开启后呈现内圈磨砂横向流动效果，并在右侧显示当前轮次（`Echo 0`、`Echo 1`…），支持系统减少动态效果（`prefers-reduced-motion`）设置。
 - **最高推理档位自动切换与恢复**：动态读取当前模型支持的推理档位并切换至最高档；中途切换模型时自动保持最高档，关闭 SuperMax 后恢复原有档位设置。
@@ -51,9 +49,7 @@
 
 仓库内置 [`bench/`](bench/README.md) 定量基准套件，包含规则计算、受限写作与代码实现三大类共 6 道测试题，通过本地 Python 脚本自动判分，用于在相同模型下对比「未开启（`off`）→ 默认 4 轮（`default`）→ 深度 6 轮（`deep`）」的完成质量与会话树 Token 消耗：
 
-<p align="center">
-  <img src="docs/assets/benchmark-suite.svg" alt="内置定量基准套件" width="100%" />
-</p>
+![内置定量基准套件](docs/assets/benchmark-suite.svg)
 
 ---
 
@@ -64,18 +60,32 @@
 - Node.js `>= 24.9.0`
 - `@deepseek-ai/dsh` `>= 0.2.2-rc.5 < 0.3.0`
 
-### 1. 构建与安装
+### 1. 安装插件
+
+#### 方式一：通过 npm 安装（推荐）
+
+- **DSH Desktop 客户端**：打开侧边栏 **插件 → 添加插件**，输入 `dsh-supermax` 并点击安装启用。
+- **DSH Web / CLI Profile**：
+
+```sh
+# 安装到目标 dsh profile（如 web）
+dsh plugin --profile web add dsh-supermax
+```
+
+> 提示：`dsh plugin --profile web` 仅安装到 `web` profile，不会出现在 DSH Desktop 中；Desktop 端请直接通过客户端「插件 → 添加插件」安装。
+
+#### 方式二：从源码本地构建安装（开发与调试）
 
 ```sh
 git clone https://github.com/chengyuchen1037/SuperMax.git
 cd SuperMax
 npm install && npm run build
 
-# 安装到目标 dsh profile（如 web）
+# 链接安装到目标 dsh profile（如 web）
 dsh plugin --profile web add .
 ```
 
-如需卸载插件，可执行：
+如需卸载插件，可在客户端「插件」页移除，或执行：
 
 ```sh
 dsh plugin --profile web remove dsh-supermax
@@ -150,8 +160,10 @@ SuperMax/
 │   └── shared/        # 前后端共享常量
 ├── bench/             # 定量评测题库、快照观察插件与报告绘图脚本
 ├── test/              # 单元测试与端到端校验脚本
-├── docs/assets/       # README 双语矢量图表资源
+├── docs/              # DSH 插件详情文档（DETAIL*.md）与双语矢量图表（assets/）
+├── locale/            # DSH 插件页中英双语展示元数据（en.json / zh.json）
 ├── scripts/           # 构建与隐私扫描脚本
+├── icon.svg           # 插件图标
 ├── AGENT.md           # 仓库开发与入库规范
 └── cordis.patch.yml   # dsh 插件声明
 ```

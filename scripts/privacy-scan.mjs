@@ -29,7 +29,7 @@ const GENERIC = [
   ['url token param', /[?&](?:token|key|apikey|access_token)=[A-Za-z0-9_-]{16,}/i],
 ]
 
-const SKIP = [/\.png$/i, /\.jpe?g$/i, /\.gif$/i, /\.ico$/i, /\.woff2?$/i, /(^|\/)package-lock\.json$/, /(^|\/)pnpm-lock\.yaml$/]
+const SKIP = [/\.png$/i, /\.jpe?g$/i, /\.gif$/i, /\.webp$/i, /\.ico$/i, /\.woff2?$/i, /(^|\/)package-lock\.json$/, /(^|\/)pnpm-lock\.yaml$/]
 
 function git(args) {
   return execFileSync('git', args, { encoding: 'utf8' })

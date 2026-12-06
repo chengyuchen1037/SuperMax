@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "SuperMax",
+    "description": "Multi-round review and refinement workflow with maximum reasoning effort and independent subagent checks.",
+    "detail": "docs/DETAIL.md"
+  }
+}
