@@ -1,6 +1,8 @@
-![SuperMax — DeepSeek Harness 多轮审阅与双层自演化交付插件](assets/hero-banner.svg)
+![SuperMax — DeepSeek Harness 多轮审阅与双层 Harness RSI 交付插件](assets/hero-banner.svg)
 
-**SuperMax (`dsh-supermax`)** 是面向 DeepSeek Harness (`dsh`) 的深度交付与编排增强插件。点击输入框左下角的 **SuperMax** 按钮开启后，按钮正上方会弹出 **`2 / 4 / 8` 软迭代次数偏好档位浮层**，自动将当前模型切换至最高思考档位，并按「**锁定事前验收标准 → 产物与可执行校验棘轮双轨演进 → 最优快照防回退 + 独立子智能体审阅**」的闭环交付结果。
+**SuperMax (`dsh-supermax`)** 是面向 DeepSeek Harness (`dsh`) 的**双层 Harness RSI（递归自我改进）与多轮审阅交付插件**。点击输入框左下角的 **SuperMax** 按钮开启后，按钮正上方会弹出 **`2 / 4 / 8` 软迭代次数偏好档位浮层**，自动将当前模型切换至最高思考档位，并按「**锁定事前验收标准 → 产物与可执行校验棘轮双轨演进 → 最优快照防回退 + 独立子智能体审阅**」的闭环交付结果。
+
+插件融合了**在线任务内微递归**（交付产物与 `verifier_command` 单调校验棘轮协同演进 + Best-of-Echo 临时快照回滚）与**离线隔离集正则化编排演化**（`npm run bench:rsi` 轨迹诊断与帕累托防膨胀门控），在不引入跨会话持久记忆污染的前提下兼顾交付精度与运行确定性。
 
 ## 为什么使用 SuperMax
 

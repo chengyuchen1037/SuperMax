@@ -1,8 +1,9 @@
-![SuperMax — DeepSeek Harness 多轮审阅与双层自演化交付插件](docs/assets/hero-banner.svg)
+![SuperMax — DeepSeek Harness 多轮审阅与双层 Harness RSI 交付插件](docs/assets/hero-banner.svg)
 
 <div align="center">
 
-[![version](https://img.shields.io/badge/version-0.2.0-D97757?style=flat-square)](package.json)
+[![version](https://img.shields.io/badge/version-0.2.1-D97757?style=flat-square)](package.json)
+[![Architecture: Harness RSI](https://img.shields.io/badge/architecture-Harness_RSI-C96442?style=flat-square)](#研究脉络与参考文献)
 [![dsh](https://img.shields.io/badge/dsh-%3E%3D0.2.2--rc.5-B85C3E?style=flat-square)](https://github.com/deepseek-ai/deepseek-harness)
 [![Node](https://img.shields.io/badge/node-%3E%3D24.9.0-2E6F65?style=flat-square)](https://nodejs.org)
 [![License: MIT](https://img.shields.io/badge/license-MIT-57524C?style=flat-square)](LICENSE)
@@ -15,9 +16,9 @@
 
 ---
 
-**SuperMax (`dsh-supermax`)** 是面向 [DeepSeek Harness (`dsh`)](https://github.com/deepseek-ai/deepseek-harness) 的深度交付与编排增强插件。点击输入框左下角的 **SuperMax** 按钮开启后，按钮正上方会弹出 **`2 / 4 / 8` 软迭代次数偏好档位浮层**，自动将当前模型切换至最高思考档位，并按「**锁定事前验收标准 → 产物与可执行校验棘轮双轨演进 → 最优快照防回退 + 独立子智能体审阅**」的闭环交付结果。
+**SuperMax (`dsh-supermax`)** 是面向 [DeepSeek Harness (`dsh`)](https://github.com/deepseek-ai/deepseek-harness) 的**双层 Harness RSI（递归自我改进）与多轮审阅交付插件**。点击输入框左下角的 **SuperMax** 按钮开启后，按钮正上方会弹出 **`2 / 4 / 8` 软迭代次数偏好档位浮层**，自动将当前模型切换至最高思考档位，并按「**锁定事前验收标准 → 产物与可执行校验棘轮双轨演进 → 最优快照防回退 + 独立子智能体审阅**」的闭环交付结果。
 
-`v0.2.0` 同时结合了 **Harness 递归自我改进（Harness RSI）** 的两条互补技术路线（不引入跨会话持久记忆，保持各会话纯净独立）：
+SuperMax 同时结合了 **Harness 递归自我改进（Harness RSI）** 的两条互补技术路线（不引入跨会话持久记忆，保持各会话纯净独立）：
 
 1. **在线任务内微递归（Intra-Task Micro-Recursion）**：在单次任务的多轮 Echo 内，智能体同步演进「交付产物」与「确定性可执行校验命令（`verifier_command` 单调棘轮）」，配合临时 **Best-of-Echo 最优快照回滚**与**确定性饱和收敛门控**，在防止后轮“改坏前轮已过约束”的同时消除冗余空转。
 2. **离线正则化编排演化（Offline Regularized Harness RSI）**：在开发与发版阶段，通过 [`npm run bench:rsi`](bench/README.md) 在与盲测题库严格隔离的演化集（`bench/evo-tasks/`）上诊断完整会话轨迹，结合字符预算约束、防题库泄露审查与多目标帕累托筛选优化编排叠加层，线上运行时零额外推理开销。
@@ -82,7 +83,7 @@
 
 ## 研究脉络与参考文献
 
-`SuperMax v0.2.0` 的双层编排设计吸收并工程化落地了近期 **Agent Harness Optimization** 与 **Recursive Self-Improvement (RSI)** 领域的代表性工作：
+SuperMax 的双层编排设计吸收并工程化落地了近期 **Agent Harness Optimization** 与 **Recursive Self-Improvement (RSI)** 领域的代表性工作：
 
 1. **Meta-Harness: End-to-End Optimization of Model Harnesses** — *Yoonho Lee, Roshen Nair, Qizheng Zhang, Kangwook Lee, Omar Khattab, Chelsea Finn* (`arXiv:2603.28052`, 2026). 提出编排优化器不应只看最终标量得分，而应审阅完整工具调用与会话轨迹；本项目 `bench/lib/tree-metrics.mjs` 与 `rsi.mjs` 据此从多帧 `zstd` 会话树中提取对比轨迹摘要定位编排瓶颈。
 2. **Regularized Recursive Self-Improvement of Agent Harnesses (RRSI)** — *Xia et al.* (`arXiv:2609.24972`, 2026). 揭示无约束自演化易陷入“题库特征泄露”与“提示词无限膨胀（Prompt Bloat）”；本项目在离线演化中引入退火字符预算（`<= 2000` 字符上限）、禁用词防泄露审查及简洁度惩罚。

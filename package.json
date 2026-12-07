@@ -1,7 +1,7 @@
 {
   "name": "dsh-supermax",
-  "version": "0.2.0",
-  "description": "Harness-RSI multi-round review and refinement plugin for DeepSeek Harness (dsh): 2/4/8 soft iteration tier popover, maximum reasoning effort, executable verifier ratchet, anti-regression snapshots, and independent subagent review.",
+  "version": "0.2.1",
+  "description": "Dual-loop Harness RSI (Recursive Self-Improvement) and multi-round review plugin for DeepSeek Harness (dsh): 2/4/8 soft iteration tiers, maximum reasoning effort, monotonic verifier ratchets, anti-regression snapshots, and clean-context subagent review.",
   "author": "chengyuchen1037",
   "keywords": [
     "deepseek",
@@ -9,6 +9,12 @@
     "dsh",
     "dsh-plugin",
     "supermax",
+    "rsi",
+    "recursive-self-improvement",
+    "harness-rsi",
+    "agent-harness",
+    "self-evolving-agents",
+    "self-improvement",
     "ai-agent",
     "multi-agent",
     "agent-orchestration",

@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "SuperMax",
-    "description": "Multi-round review and delivery workflow with 2 / 4 / 8 soft iteration tiers, maximum reasoning effort, executable verifier ratchets, snapshot rollback, and clean-context subagent grading.",
+    "description": "Dual-loop Harness RSI (Recursive Self-Improvement) and multi-round review workflow with 2 / 4 / 8 soft iteration tiers, maximum reasoning effort, monotonic verifier ratchets, snapshot rollback, and clean-context subagent grading.",
     "detail": "docs/DETAIL.md"
   }
 }

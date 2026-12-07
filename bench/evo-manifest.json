@@ -1,6 +1,6 @@
 {
   "suiteId": "supermax-evo-disjoint",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Benchmark-disjoint evolution task set for Route A Regularized Harness RSI (ModularRSI / RRSI / Meta-Harness). Strictly isolated from bench/tasks/.",
   "forbiddenLeakageTokens": [
     "canary",

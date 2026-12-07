@@ -1,6 +1,6 @@
 {
   "benchmarkId": "supermax-bench",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Deterministic 12-task quantitative benchmark suite for SuperMax orchestration across 2/4/8 soft iteration tiers.",
   "modes": [
     {

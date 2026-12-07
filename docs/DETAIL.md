@@ -1,6 +1,8 @@
 ![SuperMax — Multi-Round Review & Dual-Loop Harness RSI Plugin for DeepSeek Harness](assets/hero-banner.en.svg)
 
-**SuperMax (`dsh-supermax`)** is a deep-delivery and verification harness plugin for DeepSeek Harness (`dsh`). Clicking the **SuperMax** toggle in the chat composer switches the active model to its highest reasoning effort, pops up an upward **`2 / 4 / 8` soft iteration preference selector** above the button, and runs a structured **Upfront Acceptance Contract → Deliverable + Monotonic Verifier Ratchet → Best-of-Echo Snapshot Guard & Clean-Context Subagent Review** loop.
+**SuperMax (`dsh-supermax`)** is a **dual-loop Harness RSI (Recursive Self-Improvement) and multi-round verification plugin** for DeepSeek Harness (`dsh`). Clicking the **SuperMax** toggle in the chat composer switches the active model to its highest reasoning effort, pops up an upward **`2 / 4 / 8` soft iteration preference selector** above the button, and runs a structured **Upfront Acceptance Contract → Deliverable + Monotonic Verifier Ratchet → Best-of-Echo Snapshot Guard & Clean-Context Subagent Review** loop.
+
+It unifies **online intra-task micro-recursion** (co-evolving the deliverable alongside an add-only `verifier_command` ratchet with ephemeral Best-of-Echo snapshot rollback) and **offline regularized harness evolution** (`npm run bench:rsi` trajectory diagnostics with anti-bloat Pareto gating on benchmark-disjoint tasks), keeping zero cross-session persistent memory so every conversation remains clean and reproducible.
 
 ## Why SuperMax
 

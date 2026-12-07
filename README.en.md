@@ -2,7 +2,8 @@
 
 <div align="center">
 
-[![version](https://img.shields.io/badge/version-0.2.0-D97757?style=flat-square)](package.json)
+[![version](https://img.shields.io/badge/version-0.2.1-D97757?style=flat-square)](package.json)
+[![Architecture: Harness RSI](https://img.shields.io/badge/architecture-Harness_RSI-C96442?style=flat-square)](#research-lineage--references)
 [![dsh](https://img.shields.io/badge/dsh-%3E%3D0.2.2--rc.5-B85C3E?style=flat-square)](https://github.com/deepseek-ai/deepseek-harness)
 [![Node](https://img.shields.io/badge/node-%3E%3D24.9.0-2E6F65?style=flat-square)](https://nodejs.org)
 [![License: MIT](https://img.shields.io/badge/license-MIT-57524C?style=flat-square)](LICENSE)
@@ -15,9 +16,9 @@
 
 ---
 
-**SuperMax (`dsh-supermax`)** is a deep-delivery and verification harness plugin for [DeepSeek Harness (`dsh`)](https://github.com/deepseek-ai/deepseek-harness). Clicking the **SuperMax** pill in the bottom-left composer activates maximum reasoning effort, pops up an upward **`2 / 4 / 8` soft iteration preference selector** directly above the button, and runs a structured **Upfront Acceptance Contract → Deliverable + Monotonic Verifier Ratchet → Best-of-Echo Snapshot Guard & Clean-Context Subagent Review** loop before delivering the final response.
+**SuperMax (`dsh-supermax`)** is a **dual-loop Harness RSI (Recursive Self-Improvement) and multi-round verification plugin** for [DeepSeek Harness (`dsh`)](https://github.com/deepseek-ai/deepseek-harness). Clicking the **SuperMax** pill in the bottom-left composer activates maximum reasoning effort, pops up an upward **`2 / 4 / 8` soft iteration preference selector** directly above the button, and runs a structured **Upfront Acceptance Contract → Deliverable + Monotonic Verifier Ratchet → Best-of-Echo Snapshot Guard & Clean-Context Subagent Review** loop before delivering the final response.
 
-`v0.2.0` unifies two complementary **Harness Recursive Self-Improvement (Harness RSI)** paradigms while keeping zero cross-session persistent memory so every conversation starts clean and reproducible:
+SuperMax unifies two complementary **Harness Recursive Self-Improvement (Harness RSI)** paradigms while keeping zero cross-session persistent memory so every conversation starts clean and reproducible:
 
 1. **Online Intra-Task Micro-Recursion**: Across Echoes within a single task, the agent co-evolves both its deliverable and a deterministic executable check (`verifier_command` add-only ratchet), backed by ephemeral **Best-of-Echo workspace snapshots** for instant rollback on late regressions and **verified deterministic saturation** to avoid wasted rounds once quality plateaus.
 2. **Offline Regularized Harness RSI**: At development/release time, [`npm run bench:rsi`](bench/README.md) inspects full execution trajectories over a strictly benchmark-disjoint evolution set (`bench/evo-tasks/`), screening proposed prompt/threshold overlays through annealed character budgets, anti-leakage token checks, and multi-objective quality-vs-token Pareto selection—adding zero runtime latency.
@@ -82,7 +83,7 @@ Evaluated inside an isolated Linux virtualization sandbox running `@deepseek-ai/
 
 ## Research Lineage & References
 
-`SuperMax v0.2.0` synthesizes design principles from recent literature and open-source systems on **Agent Harness Optimization** and **Recursive Self-Improvement (RSI)**:
+SuperMax synthesizes design principles from recent literature and open-source systems on **Agent Harness Optimization** and **Recursive Self-Improvement (RSI)**:
 
 1. **Meta-Harness: End-to-End Optimization of Model Harnesses** — *Yoonho Lee, Roshen Nair, Qizheng Zhang, Kangwook Lee, Omar Khattab, Chelsea Finn* (`arXiv:2603.28052`, 2026). Demonstrates that harness optimizers should inspect full execution traces rather than scalar scores alone; informs `bench/lib/tree-metrics.mjs` and contrastive trajectory diagnostics in `bench/lib/rsi.mjs`.
 2. **Regularized Recursive Self-Improvement of Agent Harnesses (RRSI)** — *Xia et al.* (`arXiv:2609.24972`, 2026). Identifies benchmark leakage and unbounded prompt bloat as primary failure modes of unregularized RSI; motivates our annealed character budgets (`<= 2000` chars), forbidden-token leakage critic, and conciseness regularization.
