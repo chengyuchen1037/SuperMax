@@ -9,12 +9,22 @@ import { collectFullTreeMetrics } from '../bench/lib/tree-metrics.mjs'
 import { computeOrchestrationDiagnostics, evaluateRunDeliverables, runTaskSelfTest } from '../bench/lib/scorer.mjs'
 import { aggregateBenchmarkRuns, renderMarkdownReport } from '../bench/lib/report.mjs'
 import { renderBenchmarkSummarySvg } from '../bench/lib/plot.mjs'
+import {
+  computeAnnealedEditBudget,
+  computeParetoFrontier,
+  screenCandidateRegularization,
+  selectWinningCandidate,
+} from '../bench/lib/rsi.mjs'
 
 const BENCH_ROOT = resolve(import.meta.dirname, '..', 'bench')
 const MANIFEST = JSON.parse(readFileSync(join(BENCH_ROOT, 'manifest.json'), 'utf8'))
+const EVO_MANIFEST = JSON.parse(readFileSync(join(BENCH_ROOT, 'evo-manifest.json'), 'utf8'))
 
-test('all 6 deterministic Python benchmark scorers pass --self-test ladder check', () => {
-  assert.equal(MANIFEST.tasks.length, 6)
+test('all 12 held-out benchmark scorers and 3 disjoint evolution scorers pass --self-test ladder check', () => {
+  assert.equal(MANIFEST.tasks.length, 12)
+  assert.equal(EVO_MANIFEST.tasks.length, 3)
+  const heldIds = new Set(MANIFEST.tasks.map((t: { id: string }) => t.id))
+
   for (const task of MANIFEST.tasks) {
     const scriptPath = join(BENCH_ROOT, task.dir, 'score.py')
     const res = runTaskSelfTest(scriptPath)
@@ -22,6 +32,15 @@ test('all 6 deterministic Python benchmark scorers pass --self-test ladder check
     assert.equal(res.ladder.length, 3)
     const [s0, s1, s2] = res.ladder
     assert.ok(s0! < s1! && s1! < s2! && s2 === 100, `${task.id} non-monotonic ladder: ${res.ladder.join(' -> ')}`)
+  }
+
+  for (const evoTask of EVO_MANIFEST.tasks) {
+    assert.equal(heldIds.has(evoTask.id), false, `disjointness violated for ${evoTask.id}`)
+    const scriptPath = join(BENCH_ROOT, evoTask.dir, 'score.py')
+    const res = runTaskSelfTest(scriptPath)
+    assert.equal(res.self_test, 'PASS', `${evoTask.id} self-test failed`)
+    const [s0, s1, s2] = res.ladder
+    assert.ok(s0! < s1! && s1! < s2! && s2 === 100)
   }
 })
 
@@ -268,9 +287,65 @@ test('computeOrchestrationDiagnostics & aggregateBenchmarkRuns compute ERR, RCE,
 
     const svg = renderBenchmarkSummarySvg(summary)
     assert.match(svg, /^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg"/)
-    assert.match(svg, /Default \(4E\)/)
-    assert.match(svg, /Deep \(6E\+\)/)
+    assert.match(svg, /Tier 4 \(4E\)/)
+    assert.match(svg, /Tier 8 \(8E\)/)
   } finally {
     rmSync(root, { recursive: true, force: true })
   }
+})
+
+test('Route A RRSI regularizer screens leaked tokens / bloated overlays and selects GEPA Pareto winner', () => {
+  assert.ok(computeAnnealedEditBudget(2) < computeAnnealedEditBudget(0))
+
+  const leaked = screenCandidateRegularization(
+    { passScore: 8.5, policyGuidance: 'Remember to check merkle_wal and canary rules!', reviewerGuidance: '' },
+    { generation: 1, forbiddenTokens: EVO_MANIFEST.forbiddenLeakageTokens },
+  )
+  assert.equal(leaked.accepted, false)
+  assert.match(leaked.reasons.join(','), /task_specific_leakage/)
+
+  const bloated = screenCandidateRegularization(
+    { passScore: 8.5, policyGuidance: 'x'.repeat(1200), reviewerGuidance: '' },
+    { generation: 1, forbiddenTokens: [] },
+  )
+  assert.equal(bloated.accepted, false)
+  assert.match(bloated.reasons.join(','), /overlay_exceeds_annealed_budget/)
+
+  const clean = screenCandidateRegularization(
+    {
+      passScore: 8.5,
+      policyGuidance: 'Write exhaustive programmatic checks inside verifier_command for discrete constraints.',
+      reviewerGuidance: 'Audit verifier_command completeness before awarding > 9.0.',
+    },
+    { generation: 1, forbiddenTokens: EVO_MANIFEST.forbiddenLeakageTokens },
+  )
+  assert.equal(clean.accepted, true)
+
+  const candidates = [
+    {
+      id: 'base',
+      generation: 0,
+      overlayChars: 0,
+      metrics: { scoreMean: 82, strictPassRate: 0.67, falseAcceptRate: 0.0, echoRegressionRate: 0.1, treeNonCachedMean: 38000 },
+    },
+    {
+      id: 'dominated',
+      generation: 1,
+      overlayChars: 200,
+      metrics: { scoreMean: 80, strictPassRate: 0.67, falseAcceptRate: 0.1, echoRegressionRate: 0.15, treeNonCachedMean: 45000 },
+    },
+    {
+      id: 'pareto-winner',
+      generation: 1,
+      overlayChars: 180,
+      metrics: { scoreMean: 94, strictPassRate: 1.0, falseAcceptRate: 0.0, echoRegressionRate: 0.0, treeNonCachedMean: 41000 },
+    },
+  ]
+  const frontier = computeParetoFrontier(candidates)
+  assert.equal(frontier.some((c) => c.id === 'dominated'), false)
+  assert.equal(frontier.some((c) => c.id === 'pareto-winner'), true)
+
+  const winner = selectWinningCandidate(candidates, 'base')
+  assert.equal(winner?.id, 'pareto-winner')
+  assert.equal(winner?.promoted, true)
 })

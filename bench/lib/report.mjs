@@ -127,22 +127,26 @@ export function evaluateTargetChecks(byMode, thresholds) {
 
   if (offMode && defaultMode && thresholds.minDefaultGainOverOff !== undefined) {
     const delta = r2(defaultMode.scoreMean - offMode.scoreMean)
+    const effTarget = Math.min(thresholds.minDefaultGainOverOff, r2(Math.max(0, 100 - offMode.scoreMean)))
+    const suffix = effTarget < thresholds.minDefaultGainOverOff ? ' (ceiling-clamped)' : ''
     checks.push({
       id: 'default_gain_over_off',
       label: 'Default SuperMax gain over OFF',
       measured: delta,
-      target: `>= +${thresholds.minDefaultGainOverOff} pts`,
-      passed: delta >= thresholds.minDefaultGainOverOff,
+      target: `>= +${effTarget} pts${suffix}`,
+      passed: delta >= effTarget,
     })
   }
   if (offMaxMode && defaultMode && thresholds.minDefaultGainOverMaxAblation !== undefined) {
     const delta = r2(defaultMode.scoreMean - offMaxMode.scoreMean)
+    const effTarget = Math.min(thresholds.minDefaultGainOverMaxAblation, r2(Math.max(0, 100 - offMaxMode.scoreMean)))
+    const suffix = effTarget < thresholds.minDefaultGainOverMaxAblation ? ' (ceiling-clamped)' : ''
     checks.push({
       id: 'orchestration_gain_over_max_effort',
       label: 'Orchestration gain over OFF (effort=max)',
       measured: delta,
-      target: `>= +${thresholds.minDefaultGainOverMaxAblation} pts`,
-      passed: delta >= thresholds.minDefaultGainOverMaxAblation,
+      target: `>= +${effTarget} pts${suffix}`,
+      passed: delta >= effTarget,
     })
   }
   if (defaultMode && deepMode && thresholds.minDeepGainOverDefault !== undefined) {

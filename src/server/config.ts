@@ -11,9 +11,12 @@ export interface SuperMaxConfig {
   readonly softMaxEchoes: number
   readonly passScore: number
   readonly maxConsecutiveEmptySteers: number
+  readonly policyGuidance: string
+  readonly reviewerGuidance: string
 }
 
 const KEYS = Object.keys(DEFAULTS) as (keyof SuperMaxConfig)[]
+const MAX_GUIDANCE_CHARS = 2000
 
 export function resolveConfig(raw: unknown): SuperMaxConfig {
   const input = (raw ?? {}) as Record<string, unknown>
@@ -38,6 +41,14 @@ export function resolveConfig(raw: unknown): SuperMaxConfig {
     }
     return v
   }
+  const guidance = (k: 'policyGuidance' | 'reviewerGuidance'): string => {
+    const v = input[k] ?? DEFAULTS[k]
+    if (typeof v !== 'string') throw new Error(`SuperMax config \`${k}\` must be a string`)
+    if (v.length > MAX_GUIDANCE_CHARS) {
+      throw new Error(`SuperMax config \`${k}\` exceeds RRSI budget (${MAX_GUIDANCE_CHARS} chars)`)
+    }
+    return v.trim()
+  }
 
   const cfg: SuperMaxConfig = {
     defaultOn: bool('defaultOn'),
@@ -46,6 +57,8 @@ export function resolveConfig(raw: unknown): SuperMaxConfig {
     softMaxEchoes: int('softMaxEchoes', 1),
     passScore: score(),
     maxConsecutiveEmptySteers: int('maxConsecutiveEmptySteers', 1),
+    policyGuidance: guidance('policyGuidance'),
+    reviewerGuidance: guidance('reviewerGuidance'),
   }
   if (cfg.softMaxEchoes < cfg.minEchoes) throw new Error('SuperMax config `softMaxEchoes` must be >= `minEchoes`')
   return cfg

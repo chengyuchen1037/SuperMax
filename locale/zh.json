@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "SuperMax",
-    "description": "开启最高思考深度，经由事前验收标准与独立子智能体多轮审阅交付结果。",
+    "description": "支持 2 / 4 / 8 软迭代档位偏好，结合最高思考深度、确定性校验棘轮、防回退快照与独立子智能体多轮审阅交付结果。",
     "detail": "docs/DETAIL.zh.md"
   }
 }

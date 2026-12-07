@@ -45,9 +45,13 @@ test('config defaults and validation', () => {
     softMaxEchoes: 8,
     passScore: 8,
     maxConsecutiveEmptySteers: 6,
+    policyGuidance: '',
+    reviewerGuidance: '',
   })
   assert.equal(resolveConfig({ defaultOn: true }).defaultOn, true)
   assert.equal(resolveConfig({ passScore: 8.5 }).passScore, 8.5)
+  assert.equal(resolveConfig({ policyGuidance: '  verify invariants  ' }).policyGuidance, 'verify invariants')
+  assert.throws(() => resolveConfig({ policyGuidance: 'x'.repeat(2001) }), /RRSI budget/)
   assert.throws(() => resolveConfig({ bogus: 1 }), /unknown key/)
   assert.throws(() => resolveConfig({ minEchoes: 0 }), /minEchoes/)
   assert.throws(() => resolveConfig({ minEchoes: 5, softMaxEchoes: 4 }), /softMaxEchoes/)

@@ -1,5 +1,8 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import {
   applyPlanMeta,
   computeWeightedScore,
@@ -12,7 +15,9 @@ import {
 } from '../src/server/cycle.ts'
 import { evaluateGoalToolGuard } from '../src/server/goal-guard.ts'
 import { normalizeReviewGrade } from '../src/server/reviewer.ts'
+import { captureBestEchoSnapshot, cleanupSessionSnapshots, restoreBestEchoSnapshot } from '../src/server/snapshots.ts'
 import { applyEvent, initialState, stateSchema } from '../src/server/state.ts'
+import { runExecutableVerifier } from '../src/server/verifier.ts'
 
 function samplePlan(taskClass: 'task' | 'conversational' = 'task'): PlanRecord {
   return validatePlanInput({
@@ -308,4 +313,125 @@ test('projection folds full 4-echo cycle and goal-round cycle cleanly and passes
   )
   assert.equal(goalRoundState.cycle.phase, 'planning')
   assert.deepEqual(goalRoundState.cycle.goalRound, { goalId: 'g1', revision: 1, round: 2 })
+})
+
+test('Route B executable verifier blocks false acceptance on non-zero exit and unlocks verified saturation at >= 9.3/10', async () => {
+  const plan = samplePlan('task')
+  const ws = mkdtempSync(join(tmpdir(), 'smx-ver-'))
+  try {
+    const failReport = await runExecutableVerifier({
+      command: 'node -e "console.error(\'invariant broken\'); process.exit(2)"',
+      cwd: ws,
+    })
+    assert.equal(failReport.ran, true)
+    assert.equal(failReport.passed, false)
+    assert.equal(failReport.exitCode, 2)
+
+    // Even at Echo 4 with a 9.5 reviewer score, a failing executable verifier MUST block acceptance (FAR = 0)
+    const blocked = evaluateSubmission({
+      plan,
+      previousEchoes: 3,
+      previousEffectiveClass: 'task',
+      grade: sampleGrade({
+        dimension_scores: [
+          { name: 'Correctness', score: 9.5, rationale: 'Looks fine' },
+          { name: 'Edge Cases', score: 9.5, rationale: 'Looks fine' },
+          { name: 'Code Clarity', score: 9.5, rationale: 'Clean' },
+        ],
+      }),
+      verifier: failReport,
+      minEchoes: 4,
+      softMaxEchoes: 8,
+      passScore: 8,
+    })
+    assert.equal(blocked.accepted, false)
+    assert.match(blocked.reasonsNotAccepted.join(' '), /Executable acceptance verifier/)
+
+    // Verified saturation at Echo 3 of soft target 4: requires 2 consecutive passing verifier echoes + >= 9.3 zero-defect grade
+    const passReport = await runExecutableVerifier({
+      command: 'node -e "process.exit(0)"',
+      cwd: ws,
+    })
+    assert.equal(passReport.passed, true)
+
+    const saturatedEcho3 = evaluateSubmission({
+      plan,
+      previousEchoes: 2,
+      previousEffectiveClass: 'task',
+      previousHistory: [
+        { echo: 1, weightedScore: 7.5, allTestsPassed: false, verifierRan: true, verifierPassed: false, failedTestIds: ['T2'] },
+        { echo: 2, weightedScore: 9.0, allTestsPassed: true, verifierRan: true, verifierPassed: true, failedTestIds: [] },
+      ],
+      previousBestEcho: 2,
+      previousBestScore: 9.0,
+      previousBestAllPassed: true,
+      grade: sampleGrade({
+        dimension_scores: [
+          { name: 'Correctness', score: 9.6, rationale: 'Proven optimal' },
+          { name: 'Edge Cases', score: 9.5, rationale: 'All edge cases verified' },
+          { name: 'Code Clarity', score: 9.4, rationale: 'Crisp' },
+        ],
+        defects_found: [],
+        required_fixes: [],
+        verifier_gaps: [],
+      }),
+      verifier: passReport,
+      minEchoes: 4,
+      softMaxEchoes: 8,
+      passScore: 8,
+    })
+    assert.equal(saturatedEcho3.echo, 3)
+    assert.equal(saturatedEcho3.earlyConverged, true)
+    assert.equal(saturatedEcho3.accepted, true)
+  } finally {
+    rmSync(ws, { recursive: true, force: true })
+  }
+})
+
+test('Route B Best-of-Echo snapshots detect late-echo regressions and restore clean workspace artifacts', () => {
+  const plan = samplePlan('task')
+  const regressed = evaluateSubmission({
+    plan,
+    previousEchoes: 3,
+    previousEffectiveClass: 'task',
+    previousBestEcho: 3,
+    previousBestScore: 9.2,
+    previousBestAllPassed: true,
+    grade: sampleGrade({
+      dimension_scores: [
+        { name: 'Correctness', score: 8.2, rationale: 'Minor regression' },
+        { name: 'Edge Cases', score: 8.4, rationale: 'OK' },
+        { name: 'Code Clarity', score: 8.5, rationale: 'OK' },
+      ],
+    }),
+    minEchoes: 4,
+    softMaxEchoes: 8,
+    passScore: 8,
+  })
+  assert.equal(regressed.regressedFromBest, true)
+  assert.equal(regressed.accepted, false, 'Echo 4 regression below Echo 3 (9.2 -> 8.34) must be intercepted')
+
+  const ws = mkdtempSync(join(tmpdir(), 'smx-snap-'))
+  const sid = 'unit-snap-sess'
+  try {
+    writeFileSync(join(ws, 'out.json'), '{"v":3,"ok":true}', 'utf8')
+    const captured = captureBestEchoSnapshot({
+      sessionId: sid,
+      workspaceDir: ws,
+      echo: 3,
+      score: 9.2,
+      artifactPaths: ['out.json', '../outside.txt'],
+    })
+    assert.deepEqual(captured, ['out.json'])
+
+    // Simulate broken Echo 4 edit
+    writeFileSync(join(ws, 'out.json'), '{"v":4,"broken":true}', 'utf8')
+    const restored = restoreBestEchoSnapshot({ sessionId: sid, workspaceDir: ws })
+    assert.equal(restored.restoredEcho, 3)
+    assert.deepEqual(restored.restoredFiles, ['out.json'])
+    assert.equal(readFileSync(join(ws, 'out.json'), 'utf8'), '{"v":3,"ok":true}')
+  } finally {
+    cleanupSessionSnapshots(sid)
+    rmSync(ws, { recursive: true, force: true })
+  }
 })

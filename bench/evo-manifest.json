@@ -1,0 +1,54 @@
+{
+  "suiteId": "supermax-evo-disjoint",
+  "version": "0.2.0",
+  "description": "Benchmark-disjoint evolution task set for Route A Regularized Harness RSI (ModularRSI / RRSI / Meta-Harness). Strictly isolated from bench/tasks/.",
+  "forbiddenLeakageTokens": [
+    "canary",
+    "tariff",
+    "postmortem",
+    "acrostic",
+    "quorumsafety",
+    "cron_matcher",
+    "reactive_sheet",
+    "failover_plan",
+    "adr_digest",
+    "merkle_wal",
+    "rfc6962",
+    "outbox",
+    "batch_route",
+    "runbook_card",
+    "sliding_limiter",
+    "tflops",
+    "maintenance_schedule",
+    "consensus_rfc",
+    "trace_lock",
+    "ssi_store",
+    "siread"
+  ],
+  "tasks": [
+    {
+      "id": "evo-ro-01-batch-router",
+      "title": "GPU Inference Queue Routing & VRAM Audit",
+      "domain": "rule_opt",
+      "dir": "evo-tasks/evo-ro-01-batch-router",
+      "deliverables": ["batch_route.json"],
+      "timeoutSec": 540
+    },
+    {
+      "id": "evo-ct-01-runbook-card",
+      "title": "4-Stage Deterministic Bilingual Triage Card",
+      "domain": "constrained_text",
+      "dir": "evo-tasks/evo-ct-01-runbook-card",
+      "deliverables": ["runbook_card.json"],
+      "timeoutSec": 540
+    },
+    {
+      "id": "evo-sc-01-ring-limiter",
+      "title": "Hierarchical Sliding-Window Rate Limiter",
+      "domain": "spec_code",
+      "dir": "evo-tasks/evo-sc-01-ring-limiter",
+      "deliverables": ["sliding_limiter.mjs"],
+      "timeoutSec": 600
+    }
+  ]
+}

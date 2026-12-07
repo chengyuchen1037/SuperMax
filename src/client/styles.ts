@@ -1,5 +1,5 @@
 /**
- * Styles for the SuperMax composer control.
+ * Styles for the SuperMax composer control & floating 2/4/8 soft-iteration tier popover.
  *
  * Active (ON) visual architecture (Style A1):
  *   1. Pure 1D horizontal dual-speed overtaking fluid waves (`smx_wave_base` +
@@ -8,7 +8,8 @@
  *      inset glow (no `backdrop-filter` or `mask-image`, avoiding macOS WebKit/Blink
  *      compositor corner bleed and offscreen dark-edge sampling).
  *   3. Subtle sandblasted matte micro-grain (`smx_frost_grain`).
- *   All active layers live inside a single isolated, clip-path-bounded `.smx_clip` capsule.
+ *   4. Floating capsule popover (`.smx_tier_pop`) anchored directly above `.smx_btn`
+ *      exposing `2`, `4`, and `8` soft iteration preference tiers.
  */
 export const CSS = `
 @keyframes smx-flow { from { background-position: 0px 0; } to { background-position: 240px 0; } }
@@ -16,7 +17,99 @@ export const CSS = `
 @keyframes smx-lr-180 { 0% { transform: translate3d(-180px, 0, 0); } 100% { transform: translate3d(0px, 0, 0); } }
 @keyframes smx-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .55; } }
 
-.smx_root { display: inline-flex; align-items: center; gap: 8px; min-width: 0; flex-shrink: 1; }
+.smx_root { position: relative; display: inline-flex; align-items: center; gap: 8px; min-width: 0; flex-shrink: 1; }
+.smx_anchor { position: relative; display: inline-flex; align-items: center; flex: none; }
+
+.smx_tier_pop {
+  position: absolute;
+  bottom: calc(100% + 7px);
+  left: 0;
+  z-index: 50;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px 4px;
+  border-radius: 999px;
+  border: 1px solid var(--dsw-alias-border-l2, #E2DDD3);
+  background-color: var(--dsw-specific-input-major, #FAF9F6);
+  box-shadow: 0 6px 18px rgba(31, 30, 29, .14), 0 1px 4px rgba(184, 92, 62, .16);
+  white-space: nowrap;
+  user-select: none;
+  transform-origin: bottom left;
+  transition: opacity .16s ease, transform .16s ease, visibility .16s ease;
+}
+.smx_tier_pop::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  height: 10px;
+}
+.smx_tier_pop[data-open="false"] {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(5px) scale(.95);
+}
+.smx_tier_pop[data-open="true"] {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateY(0) scale(1);
+}
+
+.smx_tier_tag {
+  padding: 0 5px 0 6px;
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--dsw-alias-label-tertiary, #8A847D);
+  letter-spacing: .1px;
+}
+
+.smx_tier_opt {
+  appearance: none; -webkit-appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 26px;
+  height: 21px;
+  padding: 0 7px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background-color: transparent;
+  color: var(--dsw-alias-label-secondary, #6B6660);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: color .15s ease, background-color .15s ease, border-color .15s ease, box-shadow .15s ease, transform .1s ease;
+}
+.smx_tier_opt:hover:not(:disabled) {
+  color: #D97757;
+  background-color: rgba(217, 119, 87, .10);
+}
+.smx_tier_opt:active:not(:disabled) {
+  transform: scale(.94);
+}
+.smx_tier_opt:focus-visible {
+  outline: 2px solid #D97757;
+  outline-offset: 1px;
+}
+.smx_tier_opt[data-active="true"],
+.smx_tier_opt[data-active="true"]:hover:not(:disabled) {
+  color: #FFFDF9;
+  border-color: rgba(255, 236, 220, .45);
+  background-color: #D97757;
+  background-image: linear-gradient(135deg, #B85232 0%, #D97757 58%, #E9936C 100%);
+  box-shadow: 0 1px 4px rgba(150, 58, 28, .28);
+  text-shadow: 0 1px 1px rgba(58, 16, 4, .36);
+}
+.smx_tier_opt:disabled {
+  opacity: .55;
+  cursor: default;
+}
 
 .smx_btn {
   appearance: none; -webkit-appearance: none;
@@ -137,7 +230,7 @@ export const CSS = `
   overflow: hidden; text-overflow: ellipsis; min-width: 0; user-select: none;
 }
 .smx_hint[data-on="true"] {
-  color: #B85C3E; font-weight: 600; font-variant-numeric: tabular-nums;
+  color: #B85C3E; font-weight: 600; font-variant-numeric: tabular-nums; cursor: pointer;
 }
 .smx_hint_short { display: none; }
 .smx_err { font-size: 11px; color: var(--dsw-alias-label-error, #C0392B); white-space: nowrap; }
@@ -153,5 +246,7 @@ export const CSS = `
   .smx_wave_base,
   .smx_wave_overtake,
   .smx_btn[data-pending="true"] .smx_label { animation: none; }
+  .smx_tier_pop,
+  .smx_tier_opt { transition: none; }
 }
 `

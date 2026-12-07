@@ -2,11 +2,13 @@
  * Independent Reviewer Subagent runner.
  *
  * Spawns a clean-context child agent (`provider: 'spawn'`, `delivery: 'caller'`)
- * using the parent's exact model + highest reasoning effort, and validates its
- * structured grade.
+ * using the parent's exact model + highest reasoning effort, supplies the host's
+ * ground-truth executable verifier report and Echo score history, and validates
+ * its structured grade (including `verifier_gaps` for the monotonic verifier ratchet).
  */
-import { computeWeightedScore, type PlanRecord, type ReviewGrade } from './cycle.ts'
+import { computeWeightedScore, type EchoHistoryEntry, type PlanRecord, type ReviewGrade } from './cycle.ts'
 import { renderReviewerPrompt, type SubmissionArgs } from './prompts.ts'
+import type { VerifierReport } from './verifier.ts'
 
 export const REVIEW_OUTPUT_JSON_SCHEMA = {
   type: 'object',
@@ -18,6 +20,7 @@ export const REVIEW_OUTPUT_JSON_SCHEMA = {
     'failed_test_ids',
     'defects_found',
     'required_fixes',
+    'verifier_gaps',
     'downgrade_justified',
     'verdict',
     'needs_user_decision',
@@ -42,6 +45,7 @@ export const REVIEW_OUTPUT_JSON_SCHEMA = {
     failed_test_ids: { type: 'array', items: { type: 'string' } },
     defects_found: { type: 'array', items: { type: 'string' } },
     required_fixes: { type: 'array', items: { type: 'string' } },
+    verifier_gaps: { type: 'array', items: { type: 'string' } },
     downgrade_justified: { type: 'boolean' },
     verdict: { type: 'string', enum: ['accept', 'revise'] },
     needs_user_decision: { type: 'boolean' },
@@ -89,6 +93,7 @@ export function normalizeReviewGrade(raw: unknown, plan: PlanRecord): ReviewGrad
   const failed_test_ids = toStringList(r.failed_test_ids)
   const defects_found = toStringList(r.defects_found)
   const required_fixes = toStringList(r.required_fixes)
+  const verifier_gaps = toStringList(r.verifier_gaps)
   const downgrade_justified = r.downgrade_justified === true
   const verdict = r.verdict === 'accept' ? 'accept' : 'revise'
   const needs_user_decision = r.needs_user_decision === true
@@ -101,6 +106,7 @@ export function normalizeReviewGrade(raw: unknown, plan: PlanRecord): ReviewGrad
     failed_test_ids,
     defects_found,
     required_fixes,
+    ...(verifier_gaps.length > 0 ? { verifier_gaps } : {}),
     downgrade_justified,
     verdict,
     needs_user_decision,
@@ -118,7 +124,12 @@ export async function runReviewerSubagent(opts: {
   echoIndex: number
   requiredEchoes: number
   submission: SubmissionArgs
+  verifier?: VerifierReport
+  echoHistory?: readonly EchoHistoryEntry[]
+  bestEcho?: number | null
+  bestScore?: number | null
   goalObjective?: string
+  reviewerGuidance?: string
 }): Promise<ReviewGrade> {
   const subs = opts.ctx.get('subagents')
   if (!subs?.startActivation) {
@@ -140,7 +151,12 @@ export async function runReviewerSubagent(opts: {
     echoIndex: opts.echoIndex,
     requiredEchoes: opts.requiredEchoes,
     submission: opts.submission,
+    verifier: opts.verifier,
+    echoHistory: opts.echoHistory,
+    bestEcho: opts.bestEcho,
+    bestScore: opts.bestScore,
     goalObjective: opts.goalObjective,
+    reviewerGuidance: opts.reviewerGuidance,
   })
 
   const uniqueSuffix = Date.now().toString(36).slice(-5)

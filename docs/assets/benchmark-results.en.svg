@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 390" width="960" height="390" role="img" aria-label="Sandbox Empirical Verification: Soft-Tier Token Scaling &amp; Regularized RSI Gate">
+  <rect x="0.75" y="0.75" width="958.5" height="388.5" rx="16" fill="#FAF9F6" stroke="#E8E4DC" stroke-width="1.5"/>
+
+  <text x="28" y="34" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="15.5" font-weight="700" fill="#1F1E1D">Sandbox Empirical Verification: Soft-Tier Token Scaling &amp; Regularized RSI Gate</text>
+  <text x="28" y="54" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="11" fill="#6B6660">Measured across 69 live session trees (60 held-out 12×5 matrix + 9 disjoint RSI runs; 10.48M non-cached I/O tokens, 159.1M total)</text>
+
+  <!-- Left Card: 2/4/8 Soft Tier Full-Tree Token Scaling & Safety -->
+  <rect x="24" y="70" width="456" height="296" rx="12" fill="#FFFFFF" stroke="#E8E4DC"/>
+  <text x="38" y="94" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="12.5" font-weight="700" fill="#1F1E1D">12×5 Held-Out Full-Tree I/O Token Scaling &amp; Safety</text>
+  <text x="38" y="113" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="10" fill="#2E6F65">100% Strict Pass across 60 runs · FAR = 0.0% · Echo Regression ERR = 0.0%</text>
+  
+    <text x="38" y="149" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="10.8" font-weight="600" fill="#1F1E1D">OFF</text>
+    <rect x="132" y="136" width="37.2" height="18" rx="5" fill="#8C857B" fill-opacity="0.9"/>
+    <text x="176.2" y="149" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="10" font-weight="700" fill="#1F1E1D">54.0K (1.00×)</text>
+
+    <text x="38" y="191" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="10.8" font-weight="600" fill="#1F1E1D">OFF (Max)</text>
+    <rect x="132" y="178" width="35.9" height="18" rx="5" fill="#6E7F8D" fill-opacity="0.9"/>
+    <text x="174.9" y="191" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="10" font-weight="700" fill="#1F1E1D">52.1K (0.97×)</text>
+
+    <text x="38" y="233" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="10.8" font-weight="600" fill="#1F1E1D">Tier 2 (~2E)</text>
+    <rect x="132" y="220" width="105.1" height="18" rx="5" fill="#C88A36" fill-opacity="0.9"/>
+    <text x="244.1" y="233" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="10" font-weight="700" fill="#1F1E1D">152.5K (2.82×)</text>
+
+    <text x="38" y="275" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="10.8" font-weight="600" fill="#1F1E1D">Tier 4 (~4E)</text>
+    <rect x="132" y="262" width="148.9" height="18" rx="5" fill="#D97757" fill-opacity="0.9"/>
+    <text x="287.9" y="275" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="10" font-weight="700" fill="#1F1E1D">216.2K (4.00×)</text>
+
+    <text x="38" y="317" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="10.8" font-weight="600" fill="#1F1E1D">Tier 8 (~8E)</text>
+    <rect x="132" y="304" width="225.3" height="18" rx="5" fill="#2E6F65" fill-opacity="0.9"/>
+    <text x="364.3" y="317" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="10" font-weight="700" fill="#1F1E1D">327.1K (6.06×)</text>
+  <text x="38" y="352" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="9.6" fill="#6B6660">Note: Tier 8 moderates to 6.06× via verified deterministic saturation once checks plateau.</text>
+
+  <!-- Right Card: Route A RRSI + GEPA Bloat Rejection & Trajectory Fix -->
+  <rect x="496" y="70" width="440" height="296" rx="12" fill="#FFFFFF" stroke="#E8E4DC"/>
+  <text x="512" y="94" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="12.5" font-weight="700" fill="#1F1E1D">Offline Regularized RSI (RRSI Budget + GEPA Anti-Bloat)</text>
+  <text x="512" y="113" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="10" fill="#6B6660">Rejects verbose prompt mutations that inflate parent tokens +84%–99% at equal score</text>
+  
+    <rect x="512" y="132" width="408" height="52" rx="8" fill="#EEF5F3" stroke="#9EC5BC" stroke-width="1.2"/>
+    <text x="524" y="152" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="10.5" font-weight="700" fill="#1F1E1D">gen0-baseline</text>
+    <text x="634" y="152" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="9.8" fill="#6B6660">0 chars</text>
+    <text x="908" y="152" text-anchor="end" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="10" font-weight="700" fill="#184A42">Retained (Pareto ✓)</text>
+    <text x="524" y="171" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="9.5" fill="#57524C">Score 100.0 · Parent 30.4K · Tree 85.8K · RCE 0.00</text>
+
+    <rect x="512" y="194" width="408" height="52" rx="8" fill="#FAF9F6" stroke="#E8E4DC" stroke-width="1.2"/>
+    <text x="524" y="214" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="10.5" font-weight="700" fill="#1F1E1D">gen1-cand1</text>
+    <text x="634" y="214" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="9.8" fill="#6B6660">+647 chars</text>
+    <text x="908" y="214" text-anchor="end" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="10" font-weight="700" fill="#8C533E">Pruned (Prompt Bloat)</text>
+    <text x="524" y="233" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="9.5" fill="#57524C">Score 100.0 · Parent 56.0K (+84%) · Tree 91.1K · RCE 0.90</text>
+
+    <rect x="512" y="256" width="408" height="52" rx="8" fill="#FAF9F6" stroke="#E8E4DC" stroke-width="1.2"/>
+    <text x="524" y="276" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="10.5" font-weight="700" fill="#1F1E1D">gen1-cand2</text>
+    <text x="634" y="276" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="9.8" fill="#6B6660">+650 chars</text>
+    <text x="908" y="276" text-anchor="end" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="10" font-weight="700" fill="#8C533E">Pruned (Prompt Bloat)</text>
+    <text x="524" y="295" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="9.5" fill="#57524C">Score 100.0 · Parent 60.4K (+99%) · Tree 110.4K · RCE 1.00</text>
+  <rect x="512" y="320" width="408" height="34" rx="7" fill="#FDF6F2" stroke="#F0D5C8"/>
+  <text x="524" y="341" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="9.8" font-weight="600" fill="#9E472A">Trajectory diagnosis fix: full-prompt Reviewer context cut ct-04 reviewer share 67% -&gt; 30%–41%</text>
+</svg>

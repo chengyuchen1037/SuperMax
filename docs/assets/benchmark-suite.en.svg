@@ -1,145 +1,241 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 446" width="960" height="446" role="img" aria-label="Built-In Quantitative Benchmark Suite (6 Tasks · Deterministic Scoring)">
-  <rect x="0.75" y="0.75" width="958.5" height="444.5" rx="16" fill="#FAF9F6" stroke="#E8E4DC" stroke-width="1.5"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-label="Quantitative Benchmark &amp; Disjoint RSI Suite (12 Held-Out + 3 Disjoint Evo Tasks)">
+  <rect x="0.75" y="0.75" width="958.5" height="538.5" rx="16" fill="#FAF9F6" stroke="#E8E4DC" stroke-width="1.5"/>
 
-  <text x="28" y="34" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="16" font-weight="700" fill="#1F1E1D">Built-In Quantitative Benchmark Suite (6 Tasks · Deterministic Scoring)</text>
-  <text x="28" y="54" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="11.5" fill="#6B6660">Compares completion quality and token usage across OFF, Default (4 echoes), and Deep (6 echoes)</text>
+  <text x="28" y="34" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="16" font-weight="700" fill="#1F1E1D">Quantitative Benchmark &amp; Disjoint RSI Suite (12 Held-Out + 3 Disjoint Evo Tasks)</text>
+  <text x="28" y="54" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="11.5" fill="#6B6660">0-token deterministic Python scoring across OFF, Max-Effort ablation, and 2 / 4 / 8 soft iteration tiers</text>
 
-  <rect x="24" y="70" width="560" height="354" rx="12" fill="#FFFFFF" stroke="#E8E4DC"/>
-  <text x="38" y="94" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="13" font-weight="700" fill="#1F1E1D">6-Task 3-Tier Scoring Scale (0–100)</text>
+  <rect x="24" y="70" width="560" height="446" rx="12" fill="#FFFFFF" stroke="#E8E4DC"/>
+  <text x="38" y="94" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="13" font-weight="700" fill="#1F1E1D">12-Task Held-Out 3-Tier Scoring Scale (0–100)</text>
 
   <circle cx="44" cy="114" r="4.5" fill="#8C857B"/>
-  <text x="53" y="117.5" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="10" fill="#57524C">Draft (66.5)</text>
+  <text x="53" y="117.5" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="10" fill="#57524C">Draft (61.3)</text>
   <circle cx="206" cy="114" r="4.5" fill="#D97757"/>
-  <text x="215" y="117.5" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="10" fill="#57524C">Feasible (87.5)</text>
+  <text x="215" y="117.5" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="10" fill="#57524C">Feasible (87.8)</text>
   <circle cx="364" cy="114" r="4.5" fill="#2E6F65"/>
   <text x="373" y="117.5" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="10" fill="#57524C">Optimal (100.0)</text>
 
-  <line x1="258.0" y1="132" x2="258.0" y2="366" stroke="#ECE8DF" stroke-dasharray="3,3"/><text x="258.0" y="382" text-anchor="middle" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="10" fill="#8A847D">40</text>
-  <line x1="332.5" y1="132" x2="332.5" y2="366" stroke="#ECE8DF" stroke-dasharray="3,3"/><text x="332.5" y="382" text-anchor="middle" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="10" fill="#8A847D">55</text>
-  <line x1="407.0" y1="132" x2="407.0" y2="366" stroke="#ECE8DF" stroke-dasharray="3,3"/><text x="407.0" y="382" text-anchor="middle" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="10" fill="#8A847D">70</text>
-  <line x1="481.5" y1="132" x2="481.5" y2="366" stroke="#ECE8DF" stroke-dasharray="3,3"/><text x="481.5" y="382" text-anchor="middle" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="10" fill="#8A847D">85</text>
-  <line x1="556.0" y1="132" x2="556.0" y2="366" stroke="#ECE8DF" stroke-dasharray="none"/><text x="556.0" y="382" text-anchor="middle" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="10" fill="#8A847D">100</text>
+  <line x1="266.0" y1="124" x2="266.0" y2="455" stroke="#ECE8DF" stroke-dasharray="3,3"/><text x="266.0" y="471" text-anchor="middle" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="10" fill="#8A847D">40</text>
+  <line x1="338.5" y1="124" x2="338.5" y2="455" stroke="#ECE8DF" stroke-dasharray="3,3"/><text x="338.5" y="471" text-anchor="middle" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="10" fill="#8A847D">55</text>
+  <line x1="411.0" y1="124" x2="411.0" y2="455" stroke="#ECE8DF" stroke-dasharray="3,3"/><text x="411.0" y="471" text-anchor="middle" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="10" fill="#8A847D">70</text>
+  <line x1="483.5" y1="124" x2="483.5" y2="455" stroke="#ECE8DF" stroke-dasharray="3,3"/><text x="483.5" y="471" text-anchor="middle" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="10" fill="#8A847D">85</text>
+  <line x1="556.0" y1="124" x2="556.0" y2="455" stroke="#ECE8DF" stroke-dasharray="none"/><text x="556.0" y="471" text-anchor="middle" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="10" fill="#8A847D">100</text>
   
-    <text x="38" y="152" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="10.2" font-weight="600" fill="#1F1E1D">ro-01-canary-sched</text>
-    <rect x="182" y="139" width="56" height="17" rx="4" fill="#FDF3EC"/>
-    <text x="210" y="151" text-anchor="middle" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="9" font-weight="600" fill="#B85C3E">Rule/Opt</text>
+    <text x="38" y="144" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="10" font-weight="600" fill="#1F1E1D">ro-01-canary-sched</text>
+    <rect x="190" y="131" width="56" height="17" rx="4" fill="#FDF3EC"/>
+    <text x="218" y="143" text-anchor="middle" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="9" font-weight="600" fill="#B85C3E">Rule/Opt</text>
 
-    <line x1="343.0" y1="148" x2="473.2" y2="148" stroke="#C9C2B8" stroke-width="3" stroke-linecap="round"/>
-    <line x1="473.2" y1="148" x2="556.0" y2="148" stroke="#D97757" stroke-width="3" stroke-linecap="round"/>
+    <line x1="348.7" y1="140" x2="475.4" y2="140" stroke="#C9C2B8" stroke-width="2.8" stroke-linecap="round"/>
+    <line x1="475.4" y1="140" x2="556.0" y2="140" stroke="#D97757" stroke-width="2.8" stroke-linecap="round"/>
 
-    <circle cx="343.0" cy="148" r="5" fill="#8C857B" stroke="#FFFFFF" stroke-width="1.6"/>
-    <text x="343.0" y="139" text-anchor="middle" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="9.2" font-weight="600" fill="#6B6660">57.1</text>
+    <circle cx="348.7" cy="140" r="4.6" fill="#8C857B" stroke="#FFFFFF" stroke-width="1.5"/>
+    <text x="348.7" y="132" text-anchor="middle" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="8.8" font-weight="600" fill="#6B6660">57.1</text>
 
-    <circle cx="473.2" cy="148" r="5.2" fill="#D97757" stroke="#FFFFFF" stroke-width="1.6"/>
-    <text x="473.2" y="164" text-anchor="middle" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="9.2" font-weight="700" fill="#B85C3E">83.3</text>
+    <circle cx="475.4" cy="140" r="4.8" fill="#D97757" stroke="#FFFFFF" stroke-width="1.5"/>
+    <text x="475.4" y="155" text-anchor="middle" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="8.8" font-weight="700" fill="#B85C3E">83.3</text>
 
-    <circle cx="556.0" cy="148" r="5.5" fill="#2E6F65" stroke="#FFFFFF" stroke-width="1.6"/>
+    <circle cx="556.0" cy="140" r="5.2" fill="#2E6F65" stroke="#FFFFFF" stroke-width="1.5"/>
 
-    <text x="38" y="192" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="10.2" font-weight="600" fill="#1F1E1D">ro-02-tariff-ledger</text>
-    <rect x="182" y="179" width="56" height="17" rx="4" fill="#FDF3EC"/>
-    <text x="210" y="191" text-anchor="middle" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="9" font-weight="600" fill="#B85C3E">Rule/Opt</text>
+    <text x="38" y="171" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="10" font-weight="600" fill="#1F1E1D">ro-02-tariff-ledger</text>
+    <rect x="190" y="158" width="56" height="17" rx="4" fill="#FDF3EC"/>
+    <text x="218" y="170" text-anchor="middle" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="9" font-weight="600" fill="#B85C3E">Rule/Opt</text>
 
-    <line x1="421.9" y1="188" x2="451.7" y2="188" stroke="#C9C2B8" stroke-width="3" stroke-linecap="round"/>
-    <line x1="451.7" y1="188" x2="556.0" y2="188" stroke="#D97757" stroke-width="3" stroke-linecap="round"/>
+    <line x1="425.5" y1="167" x2="454.5" y2="167" stroke="#C9C2B8" stroke-width="2.8" stroke-linecap="round"/>
+    <line x1="454.5" y1="167" x2="556.0" y2="167" stroke="#D97757" stroke-width="2.8" stroke-linecap="round"/>
 
-    <circle cx="421.9" cy="188" r="5" fill="#8C857B" stroke="#FFFFFF" stroke-width="1.6"/>
-    <text x="421.9" y="179" text-anchor="middle" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="9.2" font-weight="600" fill="#6B6660">73.0</text>
+    <circle cx="425.5" cy="167" r="4.6" fill="#8C857B" stroke="#FFFFFF" stroke-width="1.5"/>
+    <text x="425.5" y="159" text-anchor="middle" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="8.8" font-weight="600" fill="#6B6660">73.0</text>
 
-    <circle cx="451.7" cy="188" r="5.2" fill="#D97757" stroke="#FFFFFF" stroke-width="1.6"/>
-    <text x="451.7" y="204" text-anchor="middle" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="9.2" font-weight="700" fill="#B85C3E">79.0</text>
+    <circle cx="454.5" cy="167" r="4.8" fill="#D97757" stroke="#FFFFFF" stroke-width="1.5"/>
+    <text x="454.5" y="182" text-anchor="middle" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="8.8" font-weight="700" fill="#B85C3E">79.0</text>
 
-    <circle cx="556.0" cy="188" r="5.5" fill="#2E6F65" stroke="#FFFFFF" stroke-width="1.6"/>
+    <circle cx="556.0" cy="167" r="5.2" fill="#2E6F65" stroke="#FFFFFF" stroke-width="1.5"/>
 
-    <text x="38" y="232" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="10.2" font-weight="600" fill="#1F1E1D">ct-01-incident-brief</text>
-    <rect x="182" y="219" width="56" height="17" rx="4" fill="#EEF5F3"/>
-    <text x="210" y="231" text-anchor="middle" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="9" font-weight="600" fill="#2E6F65">Writing</text>
+    <text x="38" y="198" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="10" font-weight="600" fill="#1F1E1D">ro-03-slo-failover</text>
+    <rect x="190" y="185" width="56" height="17" rx="4" fill="#FDF3EC"/>
+    <text x="218" y="197" text-anchor="middle" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="9" font-weight="600" fill="#B85C3E">Rule/Opt</text>
 
-    <line x1="316.3" y1="228" x2="532.3" y2="228" stroke="#C9C2B8" stroke-width="3" stroke-linecap="round"/>
-    <line x1="532.3" y1="228" x2="556.0" y2="228" stroke="#D97757" stroke-width="3" stroke-linecap="round"/>
+    <line x1="280.8" y1="194" x2="457.5" y2="194" stroke="#C9C2B8" stroke-width="2.8" stroke-linecap="round"/>
+    <line x1="457.5" y1="194" x2="556.0" y2="194" stroke="#D97757" stroke-width="2.8" stroke-linecap="round"/>
 
-    <circle cx="316.3" cy="228" r="5" fill="#8C857B" stroke="#FFFFFF" stroke-width="1.6"/>
-    <text x="316.3" y="219" text-anchor="middle" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="9.2" font-weight="600" fill="#6B6660">51.7</text>
+    <circle cx="280.8" cy="194" r="4.6" fill="#8C857B" stroke="#FFFFFF" stroke-width="1.5"/>
+    <text x="280.8" y="186" text-anchor="middle" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="8.8" font-weight="600" fill="#6B6660">43.1</text>
 
-    <circle cx="532.3" cy="228" r="5.2" fill="#D97757" stroke="#FFFFFF" stroke-width="1.6"/>
-    <text x="532.3" y="244" text-anchor="middle" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="9.2" font-weight="700" fill="#B85C3E">95.2</text>
+    <circle cx="457.5" cy="194" r="4.8" fill="#D97757" stroke="#FFFFFF" stroke-width="1.5"/>
+    <text x="457.5" y="209" text-anchor="middle" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="8.8" font-weight="700" fill="#B85C3E">79.6</text>
 
-    <circle cx="556.0" cy="228" r="5.5" fill="#2E6F65" stroke="#FFFFFF" stroke-width="1.6"/>
+    <circle cx="556.0" cy="194" r="5.2" fill="#2E6F65" stroke="#FFFFFF" stroke-width="1.5"/>
 
-    <text x="38" y="272" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="10.2" font-weight="600" fill="#1F1E1D">ct-02-bilingual-grid</text>
-    <rect x="182" y="259" width="56" height="17" rx="4" fill="#EEF5F3"/>
-    <text x="210" y="271" text-anchor="middle" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="9" font-weight="600" fill="#2E6F65">Writing</text>
+    <text x="38" y="225" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="10" font-weight="600" fill="#1F1E1D">ro-04-fleet-maint</text>
+    <rect x="190" y="212" width="56" height="17" rx="4" fill="#FDF3EC"/>
+    <text x="218" y="224" text-anchor="middle" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="9" font-weight="600" fill="#B85C3E">Rule/Opt</text>
 
-    <line x1="391.7" y1="268" x2="481.5" y2="268" stroke="#C9C2B8" stroke-width="3" stroke-linecap="round"/>
-    <line x1="481.5" y1="268" x2="556.0" y2="268" stroke="#D97757" stroke-width="3" stroke-linecap="round"/>
+    <line x1="325.0" y1="221" x2="502.6" y2="221" stroke="#C9C2B8" stroke-width="2.8" stroke-linecap="round"/>
+    <line x1="502.6" y1="221" x2="556.0" y2="221" stroke="#D97757" stroke-width="2.8" stroke-linecap="round"/>
 
-    <circle cx="391.7" cy="268" r="5" fill="#8C857B" stroke="#FFFFFF" stroke-width="1.6"/>
-    <text x="391.7" y="259" text-anchor="middle" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="9.2" font-weight="600" fill="#6B6660">66.9</text>
+    <circle cx="325.0" cy="221" r="4.6" fill="#8C857B" stroke="#FFFFFF" stroke-width="1.5"/>
+    <text x="325.0" y="213" text-anchor="middle" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="8.8" font-weight="600" fill="#6B6660">52.2</text>
 
-    <circle cx="481.5" cy="268" r="5.2" fill="#D97757" stroke="#FFFFFF" stroke-width="1.6"/>
-    <text x="481.5" y="284" text-anchor="middle" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="9.2" font-weight="700" fill="#B85C3E">85.0</text>
+    <circle cx="502.6" cy="221" r="4.8" fill="#D97757" stroke="#FFFFFF" stroke-width="1.5"/>
+    <text x="502.6" y="236" text-anchor="middle" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="8.8" font-weight="700" fill="#B85C3E">89.0</text>
 
-    <circle cx="556.0" cy="268" r="5.5" fill="#2E6F65" stroke="#FFFFFF" stroke-width="1.6"/>
+    <circle cx="556.0" cy="221" r="5.2" fill="#2E6F65" stroke="#FFFFFF" stroke-width="1.5"/>
 
-    <text x="38" y="312" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="10.2" font-weight="600" fill="#1F1E1D">sc-01-cron-window</text>
-    <rect x="182" y="299" width="56" height="17" rx="4" fill="#EFF2F6"/>
-    <text x="210" y="311" text-anchor="middle" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="9" font-weight="600" fill="#485B73">Coding</text>
+    <text x="38" y="252" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="10" font-weight="600" fill="#1F1E1D">ct-01-incident-brief</text>
+    <rect x="190" y="239" width="56" height="17" rx="4" fill="#EEF5F3"/>
+    <text x="218" y="251" text-anchor="middle" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="9" font-weight="600" fill="#2E6F65">Writing</text>
 
-    <line x1="402.1" y1="308" x2="485.0" y2="308" stroke="#C9C2B8" stroke-width="3" stroke-linecap="round"/>
-    <line x1="485.0" y1="308" x2="556.0" y2="308" stroke="#D97757" stroke-width="3" stroke-linecap="round"/>
+    <line x1="322.7" y1="248" x2="532.9" y2="248" stroke="#C9C2B8" stroke-width="2.8" stroke-linecap="round"/>
+    <line x1="532.9" y1="248" x2="556.0" y2="248" stroke="#D97757" stroke-width="2.8" stroke-linecap="round"/>
 
-    <circle cx="402.1" cy="308" r="5" fill="#8C857B" stroke="#FFFFFF" stroke-width="1.6"/>
-    <text x="402.1" y="299" text-anchor="middle" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="9.2" font-weight="600" fill="#6B6660">69.0</text>
+    <circle cx="322.7" cy="248" r="4.6" fill="#8C857B" stroke="#FFFFFF" stroke-width="1.5"/>
+    <text x="322.7" y="240" text-anchor="middle" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="8.8" font-weight="600" fill="#6B6660">51.7</text>
 
-    <circle cx="485.0" cy="308" r="5.2" fill="#D97757" stroke="#FFFFFF" stroke-width="1.6"/>
-    <text x="485.0" y="324" text-anchor="middle" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="9.2" font-weight="700" fill="#B85C3E">85.7</text>
+    <circle cx="532.9" cy="248" r="4.8" fill="#D97757" stroke="#FFFFFF" stroke-width="1.5"/>
+    <text x="532.9" y="263" text-anchor="middle" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="8.8" font-weight="700" fill="#B85C3E">95.2</text>
 
-    <circle cx="556.0" cy="308" r="5.5" fill="#2E6F65" stroke="#FFFFFF" stroke-width="1.6"/>
+    <circle cx="556.0" cy="248" r="5.2" fill="#2E6F65" stroke="#FFFFFF" stroke-width="1.5"/>
 
-    <text x="38" y="352" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="10.2" font-weight="600" fill="#1F1E1D">sc-02-reactive-dag</text>
-    <rect x="182" y="339" width="56" height="17" rx="4" fill="#EFF2F6"/>
-    <text x="210" y="351" text-anchor="middle" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="9" font-weight="600" fill="#485B73">Coding</text>
+    <text x="38" y="279" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="10" font-weight="600" fill="#1F1E1D">ct-02-bilingual-grid</text>
+    <rect x="190" y="266" width="56" height="17" rx="4" fill="#EEF5F3"/>
+    <text x="218" y="278" text-anchor="middle" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="9" font-weight="600" fill="#2E6F65">Writing</text>
 
-    <line x1="463.8" y1="348" x2="538.3" y2="348" stroke="#C9C2B8" stroke-width="3" stroke-linecap="round"/>
-    <line x1="538.3" y1="348" x2="556.0" y2="348" stroke="#D97757" stroke-width="3" stroke-linecap="round"/>
+    <line x1="396.1" y1="275" x2="483.5" y2="275" stroke="#C9C2B8" stroke-width="2.8" stroke-linecap="round"/>
+    <line x1="483.5" y1="275" x2="556.0" y2="275" stroke="#D97757" stroke-width="2.8" stroke-linecap="round"/>
 
-    <circle cx="463.8" cy="348" r="5" fill="#8C857B" stroke="#FFFFFF" stroke-width="1.6"/>
-    <text x="463.8" y="339" text-anchor="middle" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="9.2" font-weight="600" fill="#6B6660">81.4</text>
+    <circle cx="396.1" cy="275" r="4.6" fill="#8C857B" stroke="#FFFFFF" stroke-width="1.5"/>
+    <text x="396.1" y="267" text-anchor="middle" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="8.8" font-weight="600" fill="#6B6660">66.9</text>
 
-    <circle cx="538.3" cy="348" r="5.2" fill="#D97757" stroke="#FFFFFF" stroke-width="1.6"/>
-    <text x="538.3" y="364" text-anchor="middle" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="9.2" font-weight="700" fill="#B85C3E">96.4</text>
+    <circle cx="483.5" cy="275" r="4.8" fill="#D97757" stroke="#FFFFFF" stroke-width="1.5"/>
+    <text x="483.5" y="290" text-anchor="middle" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="8.8" font-weight="700" fill="#B85C3E">85.0</text>
 
-    <circle cx="556.0" cy="348" r="5.5" fill="#2E6F65" stroke="#FFFFFF" stroke-width="1.6"/>
+    <circle cx="556.0" cy="275" r="5.2" fill="#2E6F65" stroke="#FFFFFF" stroke-width="1.5"/>
 
-  <text x="304" y="410" text-anchor="middle" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="10" fill="#6B6660">Score = Base Rules (40) + Coupled Constraints (35) + Optimality &amp; Edge Cases (25)</text>
+    <text x="38" y="306" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="10" font-weight="600" fill="#1F1E1D">ct-03-rfc-adr-digest</text>
+    <rect x="190" y="293" width="56" height="17" rx="4" fill="#EEF5F3"/>
+    <text x="218" y="305" text-anchor="middle" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="9" font-weight="600" fill="#2E6F65">Writing</text>
 
-  <rect x="600" y="70" width="336" height="354" rx="12" fill="#FFFFFF" stroke="#E8E4DC"/>
-  <text x="614" y="94" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="13" font-weight="700" fill="#1F1E1D">5 Control Modes &amp; Run Presets</text>
-  <text x="614" y="113" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="10.2" fill="#6B6660">Tracks full-tree parent + reviewer token usage</text>
+    <line x1="350.8" y1="302" x2="527.0" y2="302" stroke="#C9C2B8" stroke-width="2.8" stroke-linecap="round"/>
+    <line x1="527.0" y1="302" x2="556.0" y2="302" stroke="#D97757" stroke-width="2.8" stroke-linecap="round"/>
 
-  <rect x="614" y="126" width="304" height="72" rx="8" fill="#FAF9F6" stroke="#ECE8DF"/>
-  <text x="626" y="146" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="10" font-weight="600" fill="#4A4641">off · off-max · default · echo-6 · deep</text>
-  <text x="626" y="166" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="9.8" fill="#6B6660">Covers baseline OFF, max-effort only, 4-echo</text>
-  <text x="626" y="184" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="9.8" fill="#6B6660">default, and 6-echo deep mode with SVG plots</text>
+    <circle cx="350.8" cy="302" r="4.6" fill="#8C857B" stroke="#FFFFFF" stroke-width="1.5"/>
+    <text x="350.8" y="294" text-anchor="middle" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="8.8" font-weight="600" fill="#6B6660">57.5</text>
 
-  <text x="614" y="222" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="12" font-weight="700" fill="#1F1E1D">Evaluation Presets</text>
+    <circle cx="527.0" cy="302" r="4.8" fill="#D97757" stroke="#FFFFFF" stroke-width="1.5"/>
+    <text x="527.0" y="317" text-anchor="middle" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="8.8" font-weight="700" fill="#B85C3E">94.0</text>
+
+    <circle cx="556.0" cy="302" r="5.2" fill="#2E6F65" stroke="#FFFFFF" stroke-width="1.5"/>
+
+    <text x="38" y="333" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="10" font-weight="600" fill="#1F1E1D">ct-04-rfc-trace-pack</text>
+    <rect x="190" y="320" width="56" height="17" rx="4" fill="#EEF5F3"/>
+    <text x="218" y="332" text-anchor="middle" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="9" font-weight="600" fill="#2E6F65">Writing</text>
+
+    <line x1="353.7" y1="329" x2="435.2" y2="329" stroke="#C9C2B8" stroke-width="2.8" stroke-linecap="round"/>
+    <line x1="435.2" y1="329" x2="556.0" y2="329" stroke="#D97757" stroke-width="2.8" stroke-linecap="round"/>
+
+    <circle cx="353.7" cy="329" r="4.6" fill="#8C857B" stroke="#FFFFFF" stroke-width="1.5"/>
+    <text x="353.7" y="321" text-anchor="middle" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="8.8" font-weight="600" fill="#6B6660">58.1</text>
+
+    <circle cx="435.2" cy="329" r="4.8" fill="#D97757" stroke="#FFFFFF" stroke-width="1.5"/>
+    <text x="435.2" y="344" text-anchor="middle" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="8.8" font-weight="700" fill="#B85C3E">75.0</text>
+
+    <circle cx="556.0" cy="329" r="5.2" fill="#2E6F65" stroke="#FFFFFF" stroke-width="1.5"/>
+
+    <text x="38" y="360" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="10" font-weight="600" fill="#1F1E1D">sc-01-cron-window</text>
+    <rect x="190" y="347" width="56" height="17" rx="4" fill="#EFF2F6"/>
+    <text x="218" y="359" text-anchor="middle" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="9" font-weight="600" fill="#485B73">Coding</text>
+
+    <line x1="406.3" y1="356" x2="486.9" y2="356" stroke="#C9C2B8" stroke-width="2.8" stroke-linecap="round"/>
+    <line x1="486.9" y1="356" x2="556.0" y2="356" stroke="#D97757" stroke-width="2.8" stroke-linecap="round"/>
+
+    <circle cx="406.3" cy="356" r="4.6" fill="#8C857B" stroke="#FFFFFF" stroke-width="1.5"/>
+    <text x="406.3" y="348" text-anchor="middle" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="8.8" font-weight="600" fill="#6B6660">69.0</text>
+
+    <circle cx="486.9" cy="356" r="4.8" fill="#D97757" stroke="#FFFFFF" stroke-width="1.5"/>
+    <text x="486.9" y="371" text-anchor="middle" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="8.8" font-weight="700" fill="#B85C3E">85.7</text>
+
+    <circle cx="556.0" cy="356" r="5.2" fill="#2E6F65" stroke="#FFFFFF" stroke-width="1.5"/>
+
+    <text x="38" y="387" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="10" font-weight="600" fill="#1F1E1D">sc-02-reactive-dag</text>
+    <rect x="190" y="374" width="56" height="17" rx="4" fill="#EFF2F6"/>
+    <text x="218" y="386" text-anchor="middle" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="9" font-weight="600" fill="#485B73">Coding</text>
+
+    <line x1="466.2" y1="383" x2="538.7" y2="383" stroke="#C9C2B8" stroke-width="2.8" stroke-linecap="round"/>
+    <line x1="538.7" y1="383" x2="556.0" y2="383" stroke="#D97757" stroke-width="2.8" stroke-linecap="round"/>
+
+    <circle cx="466.2" cy="383" r="4.6" fill="#8C857B" stroke="#FFFFFF" stroke-width="1.5"/>
+    <text x="466.2" y="375" text-anchor="middle" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="8.8" font-weight="600" fill="#6B6660">81.4</text>
+
+    <circle cx="538.7" cy="383" r="4.8" fill="#D97757" stroke="#FFFFFF" stroke-width="1.5"/>
+    <text x="538.7" y="398" text-anchor="middle" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="8.8" font-weight="700" fill="#B85C3E">96.4</text>
+
+    <circle cx="556.0" cy="383" r="5.2" fill="#2E6F65" stroke="#FFFFFF" stroke-width="1.5"/>
+
+    <text x="38" y="414" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="10" font-weight="600" fill="#1F1E1D">sc-03-merkle-wal</text>
+    <rect x="190" y="401" width="56" height="17" rx="4" fill="#EFF2F6"/>
+    <text x="218" y="413" text-anchor="middle" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="9" font-weight="600" fill="#485B73">Coding</text>
+
+    <line x1="338.5" y1="410" x2="535.8" y2="410" stroke="#C9C2B8" stroke-width="2.8" stroke-linecap="round"/>
+    <line x1="535.8" y1="410" x2="556.0" y2="410" stroke="#D97757" stroke-width="2.8" stroke-linecap="round"/>
+
+    <circle cx="338.5" cy="410" r="4.6" fill="#8C857B" stroke="#FFFFFF" stroke-width="1.5"/>
+    <text x="338.5" y="402" text-anchor="middle" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="8.8" font-weight="600" fill="#6B6660">55.0</text>
+
+    <circle cx="535.8" cy="410" r="4.8" fill="#D97757" stroke="#FFFFFF" stroke-width="1.5"/>
+    <text x="535.8" y="425" text-anchor="middle" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="8.8" font-weight="700" fill="#B85C3E">95.8</text>
+
+    <circle cx="556.0" cy="410" r="5.2" fill="#2E6F65" stroke="#FFFFFF" stroke-width="1.5"/>
+
+    <text x="38" y="441" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="10" font-weight="600" fill="#1F1E1D">sc-04-ssi-mvcc</text>
+    <rect x="190" y="428" width="56" height="17" rx="4" fill="#EFF2F6"/>
+    <text x="218" y="440" text-anchor="middle" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="9" font-weight="600" fill="#485B73">Coding</text>
+
+    <line x1="413.0" y1="437" x2="535.8" y2="437" stroke="#C9C2B8" stroke-width="2.8" stroke-linecap="round"/>
+    <line x1="535.8" y1="437" x2="556.0" y2="437" stroke="#D97757" stroke-width="2.8" stroke-linecap="round"/>
+
+    <circle cx="413.0" cy="437" r="4.6" fill="#8C857B" stroke="#FFFFFF" stroke-width="1.5"/>
+    <text x="413.0" y="429" text-anchor="middle" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="8.8" font-weight="600" fill="#6B6660">70.4</text>
+
+    <circle cx="535.8" cy="437" r="4.8" fill="#D97757" stroke="#FFFFFF" stroke-width="1.5"/>
+    <text x="535.8" y="452" text-anchor="middle" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="8.8" font-weight="700" fill="#B85C3E">95.8</text>
+
+    <circle cx="556.0" cy="437" r="5.2" fill="#2E6F65" stroke="#FFFFFF" stroke-width="1.5"/>
+
+  <text x="304" y="498" text-anchor="middle" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="10" fill="#6B6660">Score = Base Rules (40) + Coupled Constraints &amp; Audit (35) + Optimality &amp; Adversarial Edges (25)</text>
+
+  <rect x="600" y="70" width="336" height="446" rx="12" fill="#FFFFFF" stroke="#E8E4DC"/>
+  <text x="614" y="94" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="13" font-weight="700" fill="#1F1E1D">5 Control Modes &amp; RSI Suite</text>
+  <text x="614" y="113" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="10.2" fill="#6B6660">Tracks Score · η · ERR · RCE · FAR diagnostics</text>
+
+  <rect x="614" y="126" width="304" height="84" rx="8" fill="#FAF9F6" stroke="#ECE8DF"/>
+  <text x="626" y="146" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="9.8" font-weight="700" fill="#4A4641">off · off-max · tier-2 · default(4) · deep(8)</text>
+  <text x="626" y="166" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="9.6" fill="#6B6660">Aligned with composer 2 / 4 / 8 soft tiers;</text>
+  <text x="626" y="183" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="9.6" fill="#6B6660">evo-tasks strictly disjoint from 12 held-out tasks</text>
+  <text x="626" y="200" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="9.6" fill="#2E6F65">preventing benchmark overfitting (ModularRSI + RRSI)</text>
+
+  <text x="614" y="234" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="12" font-weight="700" fill="#1F1E1D">Benchmark &amp; RSI Presets</text>
   
-    <rect x="614" y="236" width="304" height="38" rx="7" fill="#FAF9F6" stroke="#ECE8DF"/>
-    <text x="624" y="251" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="10.2" font-weight="700" fill="#1F1E1D">bench:smoke</text>
-    <text x="908" y="251" text-anchor="end" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="9.8" font-weight="700" fill="#2E6F65">Sanity</text>
-    <text x="624" y="267" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="9.8" fill="#6B6660">1 task × 2 modes (off / default)</text>
+    <rect x="614" y="248" width="304" height="40" rx="7" fill="#FAF9F6" stroke="#ECE8DF"/>
+    <text x="624" y="264" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="10.2" font-weight="700" fill="#1F1E1D">bench:smoke</text>
+    <text x="908" y="264" text-anchor="end" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="9.6" font-weight="700" fill="#B85C3E">Sanity</text>
+    <text x="624" y="280" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="9.6" fill="#6B6660">1 task × 2 modes (off / default)</text>
 
-    <rect x="614" y="280" width="304" height="38" rx="7" fill="#FDF6F2" stroke="#F0D5C8"/>
-    <text x="624" y="295" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="10.2" font-weight="700" fill="#B85C3E">bench:canary</text>
-    <text x="908" y="295" text-anchor="end" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="9.8" font-weight="700" fill="#2E6F65">3-Tier</text>
-    <text x="624" y="311" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="9.8" fill="#6B6660">1 task × 3 modes (off / default / deep)</text>
+    <rect x="614" y="296" width="304" height="40" rx="7" fill="#FAF9F6" stroke="#ECE8DF"/>
+    <text x="624" y="312" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="10.2" font-weight="700" fill="#1F1E1D">bench:canary</text>
+    <text x="908" y="312" text-anchor="end" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="9.6" font-weight="700" fill="#B85C3E">Tier Curve</text>
+    <text x="624" y="328" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="9.6" fill="#6B6660">1 task × 4 modes (off / 2 / 4 / 8)</text>
 
-    <rect x="614" y="324" width="304" height="38" rx="7" fill="#FAF9F6" stroke="#ECE8DF"/>
-    <text x="624" y="339" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="10.2" font-weight="700" fill="#1F1E1D">bench:quick</text>
-    <text x="908" y="339" text-anchor="end" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="9.8" font-weight="700" fill="#2E6F65">Tuning</text>
-    <text x="624" y="355" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="9.8" fill="#6B6660">3 domains × 3 modes balanced suite</text>
+    <rect x="614" y="344" width="304" height="40" rx="7" fill="#FAF9F6" stroke="#ECE8DF"/>
+    <text x="624" y="360" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="10.2" font-weight="700" fill="#1F1E1D">bench:quick</text>
+    <text x="908" y="360" text-anchor="end" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="9.6" font-weight="700" fill="#B85C3E">Cross-Domain</text>
+    <text x="624" y="376" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="9.6" fill="#6B6660">3 domains × 4 modes balanced check</text>
 
-    <rect x="614" y="368" width="304" height="38" rx="7" fill="#FAF9F6" stroke="#ECE8DF"/>
-    <text x="624" y="383" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="10.2" font-weight="700" fill="#1F1E1D">bench:full</text>
-    <text x="908" y="383" text-anchor="end" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="9.8" font-weight="700" fill="#2E6F65">Full Suite</text>
-    <text x="624" y="399" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="9.8" fill="#6B6660">All 6 tasks × 5 modes × 3 repeats</text>
+    <rect x="614" y="392" width="304" height="40" rx="7" fill="#FDF6F2" stroke="#F0D5C8"/>
+    <text x="624" y="408" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="10.2" font-weight="700" fill="#B85C3E">bench:full</text>
+    <text x="908" y="408" text-anchor="end" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="9.6" font-weight="700" fill="#B85C3E">Full Suite</text>
+    <text x="624" y="424" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="9.6" fill="#6B6660">All 12 held-out tasks × 5 modes</text>
+
+    <rect x="614" y="440" width="304" height="40" rx="7" fill="#EEF5F3" stroke="#B6D5CE"/>
+    <text x="624" y="456" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="10.2" font-weight="700" fill="#184A42">bench:rsi</text>
+    <text x="908" y="456" text-anchor="end" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="9.6" font-weight="700" fill="#2E6F65">Route A RSI</text>
+    <text x="624" y="472" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="9.6" fill="#6B6660">3 disjoint evo tasks × RRSI + GEPA</text>
 </svg>

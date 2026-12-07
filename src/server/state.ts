@@ -8,7 +8,14 @@
  * session resume & fork.
  */
 import { z } from 'zod'
-import { COMMAND, DEFAULTS, PROJECTION_KEY, SOURCE_KIND } from '../shared/constants.ts'
+import {
+  COMMAND,
+  DEFAULTS,
+  normalizeEchoTier,
+  PROJECTION_KEY,
+  SOURCE_KIND,
+  type EchoTier,
+} from '../shared/constants.ts'
 import {
   applyPlanMeta,
   applySubmitMeta,
@@ -24,14 +31,47 @@ import type { Selection } from './effort.ts'
 
 export type Intent = 'on' | 'off' | 'status'
 
-/** `/supermax` argument grammar: '' | on → on, off → off, status → read-only. Anything else is invalid. */
-export function parseIntent(args: string | undefined): Intent | undefined {
+export interface CommandSpec {
+  readonly intent: Intent
+  readonly tier: EchoTier | null
+}
+
+function parseEchoTierToken(token: string): EchoTier | null {
+  if (token === '2') return 2
+  if (token === '4') return 4
+  if (token === '8') return 8
+  return null
+}
+
+/**
+ * `/supermax` argument grammar:
+ *   - `''` | `'on'` -> turn ON (keep current session tier or config default)
+ *   - `'2'` | `'4'` | `'8'` | `'on 2|4|8'` | `'tier 2|4|8'` -> turn ON + set soft iteration preference tier
+ *   - `'off'` -> turn OFF
+ *   - `'status'` -> read-only summary
+ */
+export function parseCommandSpec(args: string | undefined): CommandSpec | undefined {
   const a = (args ?? '').trim().toLowerCase()
-  if (a === '' || a === 'on') return 'on'
-  if (a === 'off') return 'off'
-  if (a === 'status') return 'status'
+  if (a === '' || a === 'on') return { intent: 'on', tier: null }
+  if (a === 'off') return { intent: 'off', tier: null }
+  if (a === 'status') return { intent: 'status', tier: null }
+
+  const directTier = parseEchoTierToken(a)
+  if (directTier !== null) return { intent: 'on', tier: directTier }
+
+  const parts = a.split(/\s+/)
+  if (parts.length === 2 && (parts[0] === 'on' || parts[0] === 'tier')) {
+    const t = parseEchoTierToken(parts[1]!)
+    if (t !== null) return { intent: 'on', tier: t }
+  }
   return undefined
 }
+
+export function parseIntent(args: string | undefined): Intent | undefined {
+  return parseCommandSpec(args)?.intent
+}
+
+const echoTierSchema = z.union([z.literal(2), z.literal(4), z.literal(8)])
 
 const selectionSchema = z.object({
   provider: z.string(),
@@ -44,8 +84,18 @@ export const stateSchema = z.object({
   explicit: z.boolean().nullable(),
   /** True once SuperMax has ever been active in this session (keeps tool declarations stable). */
   entered: z.boolean(),
-  /** A `/supermax on|off` command currently executing. */
-  running: z.object({ commandId: z.string(), wanted: z.boolean(), before: selectionSchema }).strict().nullable(),
+  /** User-selected soft iteration preference (`2`, `4`, or `8`), or null when using config default. */
+  preferredEchoes: echoTierSchema.nullable(),
+  /** A `/supermax on|off|2|4|8` command currently executing. */
+  running: z
+    .object({
+      commandId: z.string(),
+      wanted: z.boolean(),
+      tier: echoTierSchema.nullable(),
+      before: selectionSchema,
+    })
+    .strict()
+    .nullable(),
   /** Model selection in effect just before SuperMax turned on; restored on off. */
   restore: selectionSchema,
   /** Mirror of the core modelSelection fold (pending ?? lastUsed). */
@@ -62,6 +112,7 @@ export type SuperMaxState = z.infer<typeof stateSchema>
 export const initialState = (opts?: { defaultOn?: boolean; minEchoes?: number }): SuperMaxState => ({
   explicit: null,
   entered: opts?.defaultOn === true,
+  preferredEchoes: null,
   running: null,
   restore: null,
   lastUsed: null,
@@ -98,9 +149,15 @@ export function effectiveOn(state: SuperMaxState, defaultOn: boolean): boolean {
   return state.explicit ?? defaultOn
 }
 
-/** Target state including an in-flight `/supermax on|off` command whose `command/done` has not yet been logged. */
+/** Target state including an in-flight `/supermax on|off|2|4|8` command whose `command/done` has not yet been logged. */
 export function targetOn(state: SuperMaxState, defaultOn: boolean): boolean {
   return state.running !== null ? state.running.wanted : effectiveOn(state, defaultOn)
+}
+
+/** Effective soft target echoes for this session (`preferredEchoes` override ?? config `minEchoes`). */
+export function effectiveTargetEchoes(state: SuperMaxState, configMinEchoes: number): number {
+  if (state.running !== null && state.running.tier !== null) return state.running.tier
+  return state.preferredEchoes ?? configMinEchoes
 }
 
 export interface FoldOptions {
@@ -114,17 +171,23 @@ export function applyEvent(
   opts: boolean | FoldOptions = false,
 ): SuperMaxState {
   const defaultOn = typeof opts === 'boolean' ? opts : (opts.defaultOn ?? false)
-  const minEchoes = typeof opts === 'boolean' ? DEFAULTS.minEchoes : (opts.minEchoes ?? DEFAULTS.minEchoes)
+  const configMinEchoes = typeof opts === 'boolean' ? DEFAULTS.minEchoes : (opts.minEchoes ?? DEFAULTS.minEchoes)
+  const activeTarget = effectiveTargetEchoes(state, configMinEchoes)
   const d = event.data
 
   switch (event.type) {
     case 'command/run': {
       if (!d || d.name !== COMMAND) return state
-      const intent = parseIntent(d.args)
-      if (intent !== 'on' && intent !== 'off') return state
+      const spec = parseCommandSpec(d.args)
+      if (!spec || (spec.intent !== 'on' && spec.intent !== 'off')) return state
       return {
         ...state,
-        running: { commandId: String(d.commandId), wanted: intent === 'on', before: currentSelection(state) },
+        running: {
+          commandId: String(d.commandId),
+          wanted: spec.intent === 'on',
+          tier: spec.tier,
+          before: currentSelection(state),
+        },
       }
     }
     case 'command/done': {
@@ -133,13 +196,21 @@ export function applyEvent(
       if (d.kind !== 'success') return { ...state, running: null }
       const wasOn = effectiveOn(state, defaultOn)
       const restore = run.wanted ? (wasOn ? state.restore : run.before) : null
+      const nextPreferred = run.tier !== null ? run.tier : state.preferredEchoes
+      const nextTarget = nextPreferred ?? configMinEchoes
+      const nextCycle = run.wanted
+        ? state.cycle.effectiveClass === 'conversational' && state.cycle.plan !== null
+          ? state.cycle
+          : { ...state.cycle, requiredEchoes: nextTarget }
+        : initialCycle(nextTarget)
       return {
         ...state,
         running: null,
         explicit: run.wanted,
         entered: state.entered || run.wanted,
+        preferredEchoes: nextPreferred,
         restore,
-        cycle: run.wanted ? state.cycle : initialCycle(minEchoes),
+        cycle: nextCycle,
       }
     }
     case 'model/selection': {
@@ -174,7 +245,7 @@ export function applyEvent(
         return {
           ...state,
           entered: true,
-          cycle: startCycle(text, minEchoes, null),
+          cycle: startCycle(text, activeTarget, null),
         }
       }
       if (kind === 'goal' && typeof src?.round === 'number' && src.round > 0) {
@@ -182,7 +253,7 @@ export function applyEvent(
         return {
           ...state,
           entered: true,
-          cycle: startCycle(text, minEchoes, {
+          cycle: startCycle(text, activeTarget, {
             goalId: String(src.goalId ?? ''),
             revision: Number(src.revision ?? 0),
             round: src.round,
@@ -221,8 +292,8 @@ export function applyEvent(
       const val = parsed.data
       let nextCycle: CycleState
       if (val.kind === 'plan') {
-        const base = state.cycle.phase === 'idle' ? startCycle(val.plan.task_summary, minEchoes) : state.cycle
-        nextCycle = applyPlanMeta(base, val.plan, minEchoes)
+        const base = state.cycle.phase === 'idle' ? startCycle(val.plan.task_summary, activeTarget) : state.cycle
+        nextCycle = applyPlanMeta(base, val.plan, activeTarget)
       } else {
         nextCycle = applySubmitMeta(state.cycle, val)
       }
@@ -242,13 +313,13 @@ export function applyEvent(
     case 'turn/end': {
       const reason = d?.reason?.kind
       if (reason === 'aborted' || reason === 'max-tokens' || reason === 'error') {
-        return { ...state, cycle: initialCycle(minEchoes) }
+        return { ...state, cycle: initialCycle(activeTarget) }
       }
       if (reason === 'completed' && state.cycle.accepted) {
         return {
           ...state,
           cycle: {
-            ...initialCycle(minEchoes),
+            ...initialCycle(activeTarget),
             lastScore: state.cycle.lastScore,
           },
         }
@@ -265,10 +336,13 @@ export const viewSchema = z.object({
   pending: z.boolean(),
   tokenMultiplier: z.number(),
   minEchoes: z.number(),
+  preferredEchoes: echoTierSchema,
   phase: cyclePhaseSchema,
   echo: z.number(),
   requiredEchoes: z.number(),
   lastScore: z.number().nullable(),
+  bestEcho: z.number().nullable(),
+  bestScore: z.number().nullable(),
 })
 
 export type SuperMaxView = z.infer<typeof viewSchema>
@@ -277,7 +351,7 @@ export type SuperMaxView = z.infer<typeof viewSchema>
 export function projectionDefinition(opts: { defaultOn: boolean; tokenMultiplier: number; minEchoes: number }) {
   return {
     key: PROJECTION_KEY,
-    stateVersion: 2,
+    stateVersion: 3,
     stateSchema,
     init: () => initialState(opts),
     apply: (state: SuperMaxState, event: { type: string; data?: any }) => applyEvent(state, event, opts),
@@ -285,15 +359,19 @@ export function projectionDefinition(opts: { defaultOn: boolean; tokenMultiplier
       viewSchema,
       view: (state: SuperMaxState): SuperMaxView => {
         const on = effectiveOn(state, opts.defaultOn)
+        const target = effectiveTargetEchoes(state, opts.minEchoes)
         return {
           on,
-          pending: state.running !== null && state.running.wanted !== on,
+          pending: state.running !== null && (state.running.wanted !== on || state.running.tier !== null),
           tokenMultiplier: opts.tokenMultiplier,
-          minEchoes: opts.minEchoes,
+          minEchoes: target,
+          preferredEchoes: state.preferredEchoes ?? normalizeEchoTier(opts.minEchoes),
           phase: state.cycle.phase,
           echo: state.cycle.echoes,
           requiredEchoes: state.cycle.requiredEchoes,
           lastScore: state.cycle.lastScore,
+          bestEcho: state.cycle.bestEcho,
+          bestScore: state.cycle.bestScore,
         }
       },
     },

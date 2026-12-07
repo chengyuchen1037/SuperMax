@@ -1,0 +1,12 @@
+# Tier-2 mode: lightweight fast 2-echo soft preference (minEchoes=2, softMaxEchoes=4, passScore=8.0)
+- id: supermax
+  config:
+    defaultOn: true
+    tokenMultiplier: 2
+    minEchoes: 2
+    softMaxEchoes: 4
+    passScore: 8
+- id: smx-bench-observer
+  config:
+    enabled: true
+    forceMaxEffort: false

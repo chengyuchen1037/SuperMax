@@ -151,16 +151,50 @@ export function parseObserverLog(observerJsonlPath, weights = DEFAULT_TOKEN_WEIG
   }
 }
 
+function decompressMultiFrameZstd(buf) {
+  const magic = Buffer.from([0x28, 0xb5, 0x2f, 0xfd])
+  const offsets = []
+  let pos = 0
+  while (pos <= buf.length - 4) {
+    const idx = buf.indexOf(magic, pos)
+    if (idx === -1) break
+    offsets.push(idx)
+    pos = idx + 4
+  }
+  if (offsets.length <= 1) {
+    return zstdDecompressSync(buf).toString('utf8')
+  }
+  const chunks = []
+  for (let i = 0; i < offsets.length; i++) {
+    const start = offsets[i]
+    let end = i + 1 < offsets.length ? offsets[i + 1] : buf.length
+    // Strip trailing zstd skippable metadata frames (0x50 0x2a 0x4d 0x18 .. 0x5f 0x2a 0x4d 0x18)
+    for (let p = start + 4; p <= end - 8; p++) {
+      if ((buf[p] & 0xf0) === 0x50 && buf[p + 1] === 0x2a && buf[p + 2] === 0x4d && buf[p + 3] === 0x18) {
+        end = p
+        break
+      }
+    }
+    try {
+      chunks.push(zstdDecompressSync(buf.subarray(start, end)).toString('utf8'))
+    } catch {
+      /* skip corrupted/skippable tail */
+    }
+  }
+  return chunks.join('\n')
+}
+
 function readCompressedSessionEvents(zstdFilePath) {
   let rawText = ''
   try {
-    rawText = zstdDecompressSync(readFileSync(zstdFilePath)).toString('utf8')
+    rawText = execFileSync('zstd', ['-dc', zstdFilePath], {
+      encoding: 'utf8',
+      maxBuffer: 64 * 1024 * 1024,
+      stdio: ['ignore', 'pipe', 'ignore'],
+    })
   } catch {
     try {
-      rawText = execFileSync('zstd', ['-dc', zstdFilePath], {
-        encoding: 'utf8',
-        maxBuffer: 64 * 1024 * 1024,
-      })
+      rawText = decompressMultiFrameZstd(readFileSync(zstdFilePath))
     } catch {
       return []
     }
@@ -198,15 +232,18 @@ export function summarizeSessionEvents(events, weights = DEFAULT_TOKEN_WEIGHTS) 
   for (const e of events) {
     const t = typeOf(e)
     const d = dataOf(e)
-    if (t === 'session/header' || d?.header?.origin) {
-      if (d?.origin) origin = d.origin
+    if (t === 'session' || t === 'session/header' || d?.header?.origin || e.origin) {
+      if (e.origin) origin = e.origin
+      else if (d?.origin) origin = d.origin
       else if (d?.header?.origin) origin = d.header.origin
-      if (d?.parentSessionId) parentSessionId = d.parentSessionId
+      if (e.parentSession) parentSessionId = e.parentSession
+      else if (e.parentSessionId) parentSessionId = e.parentSessionId
+      else if (d?.parentSessionId) parentSessionId = d.parentSessionId
       else if (d?.header?.parentSessionId) parentSessionId = d.header.parentSessionId
     }
     if (t === 'turn/start') turns += 1
     if (t === 'step/start') steps += 1
-    if ((t === 'step/end' || t === 'response/usage' || t === 'llm/usage') && d?.usage) {
+    if ((t === 'assistant/message' || t === 'step/end' || t === 'response/usage' || t === 'llm/usage') && d?.usage) {
       durableUsageCount += 1
       accumulateUsage(durableUsage, d.usage, weights)
     }

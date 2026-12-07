@@ -1,7 +1,7 @@
 {
   "name": "dsh-supermax",
-  "version": "0.1.1",
-  "description": "Multi-round review and refinement plugin for DeepSeek Harness (dsh): composer toggle, automatic maximum reasoning effort, upfront acceptance criteria, and independent subagent review.",
+  "version": "0.2.0",
+  "description": "Harness-RSI multi-round review and refinement plugin for DeepSeek Harness (dsh): 2/4/8 soft iteration tier popover, maximum reasoning effort, executable verifier ratchet, anti-regression snapshots, and independent subagent review.",
   "author": "chengyuchen1037",
   "keywords": [
     "deepseek",
@@ -78,6 +78,7 @@
     "bench:canary": "node bench/scripts/run-bench.mjs --preset canary",
     "bench:quick": "node bench/scripts/run-bench.mjs --preset quick",
     "bench:full": "node bench/scripts/run-bench.mjs --preset full",
+    "bench:rsi": "node bench/scripts/run-rsi.mjs",
     "bench:charts": "node bench/scripts/render-docs-charts.mjs"
   },
   "peerDependencies": {

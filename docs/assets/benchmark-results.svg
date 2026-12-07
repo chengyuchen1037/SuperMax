@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 390" width="960" height="390" role="img" aria-label="沙箱全量实测：软迭代档位 Token 缩放与离线正则化演化帕累托门控">
+  <rect x="0.75" y="0.75" width="958.5" height="388.5" rx="16" fill="#FAF9F6" stroke="#E8E4DC" stroke-width="1.5"/>
+
+  <text x="28" y="34" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="15.5" font-weight="700" fill="#1F1E1D">沙箱全量实测：软迭代档位 Token 缩放与离线正则化演化帕累托门控</text>
+  <text x="28" y="54" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="11" fill="#6B6660">基于 69 个真实多智能体会话树（12 题 × 5 模式共 60 盲测会话 + 3 隔离题 × 3 候选共 9 演化会话，累计 10.48M 非缓存 I/O Token）</text>
+
+  <!-- Left Card: 2/4/8 Soft Tier Full-Tree Token Scaling & Safety -->
+  <rect x="24" y="70" width="456" height="296" rx="12" fill="#FFFFFF" stroke="#E8E4DC"/>
+  <text x="38" y="94" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="12.5" font-weight="700" fill="#1F1E1D">12×5 盲测全树非缓存 I/O Token 缩放与零回退验证</text>
+  <text x="38" y="113" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="10" fill="#2E6F65">全部 60 会话 100% 严格通过 · 误放行率 FAR = 0.0% · 轮间回退率 ERR = 0.0%</text>
+  
+    <text x="38" y="149" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="10.8" font-weight="600" fill="#1F1E1D">OFF</text>
+    <rect x="132" y="136" width="37.2" height="18" rx="5" fill="#8C857B" fill-opacity="0.9"/>
+    <text x="176.2" y="149" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="10" font-weight="700" fill="#1F1E1D">54.0K (1.00×)</text>
+
+    <text x="38" y="191" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="10.8" font-weight="600" fill="#1F1E1D">OFF (Max)</text>
+    <rect x="132" y="178" width="35.9" height="18" rx="5" fill="#6E7F8D" fill-opacity="0.9"/>
+    <text x="174.9" y="191" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="10" font-weight="700" fill="#1F1E1D">52.1K (0.97×)</text>
+
+    <text x="38" y="233" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="10.8" font-weight="600" fill="#1F1E1D">2 档 (~2E)</text>
+    <rect x="132" y="220" width="105.1" height="18" rx="5" fill="#C88A36" fill-opacity="0.9"/>
+    <text x="244.1" y="233" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="10" font-weight="700" fill="#1F1E1D">152.5K (2.82×)</text>
+
+    <text x="38" y="275" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="10.8" font-weight="600" fill="#1F1E1D">4 档 (~4E)</text>
+    <rect x="132" y="262" width="148.9" height="18" rx="5" fill="#D97757" fill-opacity="0.9"/>
+    <text x="287.9" y="275" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="10" font-weight="700" fill="#1F1E1D">216.2K (4.00×)</text>
+
+    <text x="38" y="317" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="10.8" font-weight="600" fill="#1F1E1D">8 档 (~8E)</text>
+    <rect x="132" y="304" width="225.3" height="18" rx="5" fill="#2E6F65" fill-opacity="0.9"/>
+    <text x="364.3" y="317" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="10" font-weight="700" fill="#1F1E1D">327.1K (6.06×)</text>
+  <text x="38" y="352" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="9.6" fill="#6B6660">注：8 档经确定性饱和门控（连续两轮校验零缺陷）平均约 4–6 轮即收敛，消耗 6.06×。</text>
+
+  <!-- Right Card: Route A RRSI + GEPA Bloat Rejection & Trajectory Fix -->
+  <rect x="496" y="70" width="440" height="296" rx="12" fill="#FFFFFF" stroke="#E8E4DC"/>
+  <text x="512" y="94" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="12.5" font-weight="700" fill="#1F1E1D">离线正则化演化（RRSI 预算 + GEPA 帕累托防膨胀）</text>
+  <text x="512" y="113" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="10" fill="#6B6660">拦截无质量增益但令主会话 Token 暴涨 +84%~+99% 的冗长提示词突变</text>
+  
+    <rect x="512" y="132" width="408" height="52" rx="8" fill="#EEF5F3" stroke="#9EC5BC" stroke-width="1.2"/>
+    <text x="524" y="152" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="10.5" font-weight="700" fill="#1F1E1D">gen0-baseline</text>
+    <text x="634" y="152" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="9.8" fill="#6B6660">0 chars</text>
+    <text x="908" y="152" text-anchor="end" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="10" font-weight="700" fill="#184A42">晋级保留 (Pareto ✓)</text>
+    <text x="524" y="171" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="9.5" fill="#57524C">Score 100.0 · Parent 30.4K · Tree 85.8K · RCE 0.00</text>
+
+    <rect x="512" y="194" width="408" height="52" rx="8" fill="#FAF9F6" stroke="#E8E4DC" stroke-width="1.2"/>
+    <text x="524" y="214" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="10.5" font-weight="700" fill="#1F1E1D">gen1-cand1</text>
+    <text x="634" y="214" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="9.8" fill="#6B6660">+647 chars</text>
+    <text x="908" y="214" text-anchor="end" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="10" font-weight="700" fill="#8C533E">膨胀拦截 (无净增益)</text>
+    <text x="524" y="233" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="9.5" fill="#57524C">Score 100.0 · Parent 56.0K (+84%) · Tree 91.1K · RCE 0.90</text>
+
+    <rect x="512" y="256" width="408" height="52" rx="8" fill="#FAF9F6" stroke="#E8E4DC" stroke-width="1.2"/>
+    <text x="524" y="276" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="10.5" font-weight="700" fill="#1F1E1D">gen1-cand2</text>
+    <text x="634" y="276" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="9.8" fill="#6B6660">+650 chars</text>
+    <text x="908" y="276" text-anchor="end" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="10" font-weight="700" fill="#8C533E">膨胀拦截 (无净增益)</text>
+    <text x="524" y="295" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="9.5" fill="#57524C">Score 100.0 · Parent 60.4K (+99%) · Tree 110.4K · RCE 1.00</text>
+  <rect x="512" y="320" width="408" height="34" rx="7" fill="#FDF6F2" stroke="#F0D5C8"/>
+  <text x="524" y="341" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="9.8" font-weight="600" fill="#9E472A">轨迹诊断优化：补齐审阅子智能体完整题目上下文后，ct-04 审阅 Token 占比由 67% 降至 30%–41%</text>
+</svg>

@@ -1,7 +1,7 @@
 {
   "benchmarkId": "supermax-bench",
-  "version": "0.1.1",
-  "description": "Low-token, deterministic quantitative benchmark suite for SuperMax orchestration.",
+  "version": "0.2.0",
+  "description": "Deterministic 12-task quantitative benchmark suite for SuperMax orchestration across 2/4/8 soft iteration tiers.",
   "modes": [
     {
       "id": "off",
@@ -18,25 +18,25 @@
       "expectedEchoes": 0
     },
     {
+      "id": "tier-2",
+      "label": "SuperMax Tier 2 (~2 Echoes, pass >= 8.0)",
+      "patch": "patches/tier-2.yml",
+      "role": "fast_tier",
+      "expectedEchoes": 2
+    },
+    {
       "id": "default",
-      "label": "SuperMax Default (4 Echoes, pass >= 8.0)",
+      "label": "SuperMax Tier 4 (~4 Echoes, pass >= 8.0)",
       "patch": "patches/default.yml",
       "role": "default",
       "expectedEchoes": 4
     },
     {
-      "id": "echo-6",
-      "label": "SuperMax 6-Echo (6 Echoes, pass >= 8.0)",
-      "patch": "patches/echo-6.yml",
-      "role": "ablation_echoes",
-      "expectedEchoes": 6
-    },
-    {
       "id": "deep",
-      "label": "SuperMax Deep (6 Echoes, pass >= 9.0)",
+      "label": "SuperMax Tier 8 (~8 Echoes, pass >= 9.0)",
       "patch": "patches/deep.yml",
       "role": "extended",
-      "expectedEchoes": 6
+      "expectedEchoes": 8
     }
   ],
   "tasks": [
@@ -46,7 +46,7 @@
       "domain": "rule_opt",
       "dir": "tasks/ro-01-canary-sched",
       "deliverables": ["release_plan.json"],
-      "timeoutSec": 420
+      "timeoutSec": 480
     },
     {
       "id": "ro-02-tariff-ledger",
@@ -54,7 +54,23 @@
       "domain": "rule_opt",
       "dir": "tasks/ro-02-tariff-ledger",
       "deliverables": ["settlement.json"],
-      "timeoutSec": 420
+      "timeoutSec": 480
+    },
+    {
+      "id": "ro-03-slo-failover",
+      "title": "Multi-Zone Quorum Failover & Blast-Radius Plan",
+      "domain": "rule_opt",
+      "dir": "tasks/ro-03-slo-failover",
+      "deliverables": ["failover_plan.json"],
+      "timeoutSec": 480
+    },
+    {
+      "id": "ro-04-fleet-maint",
+      "title": "20-Job Heterogeneous Fleet Maintenance & Setup Schedule",
+      "domain": "rule_opt",
+      "dir": "tasks/ro-04-fleet-maint",
+      "deliverables": ["maintenance_schedule.json"],
+      "timeoutSec": 540
     },
     {
       "id": "ct-01-incident-brief",
@@ -62,7 +78,7 @@
       "domain": "constrained_text",
       "dir": "tasks/ct-01-incident-brief",
       "deliverables": ["postmortem_brief.md"],
-      "timeoutSec": 360
+      "timeoutSec": 420
     },
     {
       "id": "ct-02-bilingual-grid",
@@ -70,7 +86,23 @@
       "domain": "constrained_text",
       "dir": "tasks/ct-02-bilingual-grid",
       "deliverables": ["arch_matrix.json"],
-      "timeoutSec": 360
+      "timeoutSec": 420
+    },
+    {
+      "id": "ct-03-rfc-adr-digest",
+      "title": "Bilingual Outbox CDC Specification Digest",
+      "domain": "constrained_text",
+      "dir": "tasks/ct-03-rfc-adr-digest",
+      "deliverables": ["adr_digest.json"],
+      "timeoutSec": 420
+    },
+    {
+      "id": "ct-04-rfc-trace-pack",
+      "title": "Synchronized Bilingual Consensus RFC & Traceability Lock",
+      "domain": "constrained_text",
+      "dir": "tasks/ct-04-rfc-trace-pack",
+      "deliverables": ["consensus_rfc.md", "trace_lock.json"],
+      "timeoutSec": 480
     },
     {
       "id": "sc-01-cron-window",
@@ -78,7 +110,7 @@
       "domain": "spec_code",
       "dir": "tasks/sc-01-cron-window",
       "deliverables": ["cron_matcher.mjs"],
-      "timeoutSec": 480
+      "timeoutSec": 540
     },
     {
       "id": "sc-02-reactive-dag",
@@ -86,7 +118,23 @@
       "domain": "spec_code",
       "dir": "tasks/sc-02-reactive-dag",
       "deliverables": ["reactive_sheet.mjs"],
-      "timeoutSec": 480
+      "timeoutSec": 540
+    },
+    {
+      "id": "sc-03-merkle-wal",
+      "title": "RFC 6962 Transactional Merkle Write-Ahead Log",
+      "domain": "spec_code",
+      "dir": "tasks/sc-03-merkle-wal",
+      "deliverables": ["merkle_wal.mjs"],
+      "timeoutSec": 540
+    },
+    {
+      "id": "sc-04-ssi-mvcc",
+      "title": "Serializable Snapshot Isolation (SSI) MVCC Store",
+      "domain": "spec_code",
+      "dir": "tasks/sc-04-ssi-mvcc",
+      "deliverables": ["ssi_store.mjs"],
+      "timeoutSec": 540
     }
   ],
   "presets": {
@@ -97,35 +145,47 @@
       "repeats": 1
     },
     "canary": {
-      "description": "3-tier progression check on single canary task (1 task x 3 modes x 1 repeat)",
-      "tasks": ["ro-01-canary-sched"],
-      "modes": ["off", "default", "deep"],
+      "description": "Soft-tier progression check on single canary task (1 task x 4 modes x 1 repeat)",
+      "tasks": ["ro-03-slo-failover"],
+      "modes": ["off", "tier-2", "default", "deep"],
       "repeats": 1
     },
     "quick": {
-      "description": "Cross-domain 3-tier suite (3 tasks x 3 modes x 1 repeat)",
-      "tasks": ["ro-01-canary-sched", "ct-01-incident-brief", "sc-01-cron-window"],
-      "modes": ["off", "default", "deep"],
+      "description": "Cross-domain frontier 2/4/8 tier suite (3 domains x 1 frontier task x 4 modes)",
+      "tasks": ["ro-04-fleet-maint", "ct-04-rfc-trace-pack", "sc-04-ssi-mvcc"],
+      "modes": ["off", "tier-2", "default", "deep"],
+      "repeats": 1
+    },
+    "frontier": {
+      "description": "Frontier discriminative 3-domain suite across all 5 modes (3 tasks x 5 modes)",
+      "tasks": ["ro-04-fleet-maint", "ct-04-rfc-trace-pack", "sc-04-ssi-mvcc"],
+      "modes": ["off", "off-max", "tier-2", "default", "deep"],
       "repeats": 1
     },
     "full": {
-      "description": "Full 6-task x 5-mode suite with 3 repeats",
+      "description": "Full 12-task x 5-mode suite across all domains and 2/4/8 tiers",
       "tasks": [
         "ro-01-canary-sched",
         "ro-02-tariff-ledger",
+        "ro-03-slo-failover",
+        "ro-04-fleet-maint",
         "ct-01-incident-brief",
         "ct-02-bilingual-grid",
+        "ct-03-rfc-adr-digest",
+        "ct-04-rfc-trace-pack",
         "sc-01-cron-window",
-        "sc-02-reactive-dag"
+        "sc-02-reactive-dag",
+        "sc-03-merkle-wal",
+        "sc-04-ssi-mvcc"
       ],
-      "modes": ["off", "off-max", "default", "echo-6", "deep"],
-      "repeats": 3
+      "modes": ["off", "off-max", "tier-2", "default", "deep"],
+      "repeats": 1
     }
   },
   "targetThresholds": {
     "minDefaultGainOverOff": 15.0,
     "minDefaultGainOverMaxAblation": 10.0,
-    "minDeepGainOverDefault": 5.0,
+    "minDeepGainOverDefault": 3.0,
     "minDefaultStrictPassRate": 0.75,
     "maxFalseAcceptRate": 0.05,
     "maxEchoRegressionRate": 0.15

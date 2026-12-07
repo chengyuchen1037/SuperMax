@@ -1,11 +1,17 @@
 /**
  * Pure domain logic for one SuperMax task cycle:
- *   planning (supermax_plan) -> echo 1..N (supermax_submit + reviewer) -> accepted.
+ *   planning (supermax_plan) -> echo 1..N (supermax_submit + verifier + reviewer) -> accepted.
+ *
+ * Includes Route B intra-task micro-recursion primitives:
+ *   - Executable acceptance verifier status tracking (`VerifierReport`)
+ *   - Per-Echo trajectory ledger (`echoHistory`) & Best-of-Echo regression detection
+ *   - Soft iteration preference gating (`2 / 4 / 8`) with verified saturation convergence
  *
  * Every structure here is lossless JSON and zod-validated so it can live inside
  * the durable `supermax` session projection without custom session event types.
  */
 import { z } from 'zod'
+import { emptyVerifierReport, verifierReportSchema, type VerifierReport } from './verifier.ts'
 
 export const taskClassSchema = z.enum(['task', 'conversational'])
 export type TaskClass = z.infer<typeof taskClassSchema>
@@ -48,12 +54,23 @@ export const reviewGradeSchema = z.object({
   failed_test_ids: z.array(z.string()),
   defects_found: z.array(z.string()),
   required_fixes: z.array(z.string()),
+  verifier_gaps: z.array(z.string()).optional(),
   downgrade_justified: z.boolean(),
   verdict: z.enum(['accept', 'revise']),
   needs_user_decision: z.boolean(),
   suggested_questions: z.array(z.string()),
 }).strict()
 export type ReviewGrade = z.infer<typeof reviewGradeSchema>
+
+export const echoHistoryEntrySchema = z.object({
+  echo: z.number().int().positive(),
+  weightedScore: z.number(),
+  allTestsPassed: z.boolean(),
+  verifierRan: z.boolean(),
+  verifierPassed: z.boolean().nullable(),
+  failedTestIds: z.array(z.string()),
+}).strict()
+export type EchoHistoryEntry = z.infer<typeof echoHistoryEntrySchema>
 
 export const goalRoundRefSchema = z.object({
   goalId: z.string(),
@@ -76,7 +93,15 @@ export const cycleStateSchema = z.object({
   lastScore: z.number().nullable(),
   lastDefects: z.array(z.string()),
   lastFixes: z.array(z.string()),
+  lastVerifierGaps: z.array(z.string()),
   lastFailedTests: z.array(z.string()),
+  lastVerifier: verifierReportSchema,
+  echoHistory: z.array(echoHistoryEntrySchema),
+  bestEcho: z.number().int().positive().nullable(),
+  bestScore: z.number().nullable(),
+  bestAllPassed: z.boolean(),
+  regressedFromBest: z.boolean(),
+  earlyConverged: z.boolean(),
   needsUserDecision: z.boolean(),
   suggestedQuestions: z.array(z.string()),
   accepted: z.boolean(),
@@ -87,7 +112,7 @@ export const cycleStateSchema = z.object({
 }).strict()
 export type CycleState = z.infer<typeof cycleStateSchema>
 
-export function initialCycle(minEchoes = 4): CycleState {
+export function initialCycle(targetEchoes = 4): CycleState {
   return {
     phase: 'idle',
     promptSnippet: '',
@@ -95,11 +120,19 @@ export function initialCycle(minEchoes = 4): CycleState {
     plan: null,
     effectiveClass: 'task',
     echoes: 0,
-    requiredEchoes: minEchoes,
+    requiredEchoes: targetEchoes,
     lastScore: null,
     lastDefects: [],
     lastFixes: [],
+    lastVerifierGaps: [],
     lastFailedTests: [],
+    lastVerifier: emptyVerifierReport(),
+    echoHistory: [],
+    bestEcho: null,
+    bestScore: null,
+    bestAllPassed: false,
+    regressedFromBest: false,
+    earlyConverged: false,
     needsUserDecision: false,
     suggestedQuestions: [],
     accepted: false,
@@ -108,10 +141,10 @@ export function initialCycle(minEchoes = 4): CycleState {
   }
 }
 
-export function startCycle(promptText: string, minEchoes: number, goalRound: GoalRoundRef | null = null): CycleState {
-  const trimmed = promptText.replace(/\s+/g, ' ').trim().slice(0, 600)
+export function startCycle(promptText: string, targetEchoes: number, goalRound: GoalRoundRef | null = null): CycleState {
+  const trimmed = promptText.trim().slice(0, 8000)
   return {
-    ...initialCycle(minEchoes),
+    ...initialCycle(targetEchoes),
     phase: 'planning',
     promptSnippet: trimmed,
     goalRound,
@@ -184,7 +217,7 @@ export function validatePlanInput(raw: unknown): PlanRecord {
 
   const workflow = typeof a.echo_workflow === 'string' ? a.echo_workflow.trim() : ''
   if (workflow.length < 10) {
-    throw new Error('supermax_plan: `echo_workflow` must describe the iterative Design -> Execute -> Output -> Evaluate loop')
+    throw new Error('supermax_plan: `echo_workflow` must describe the iterative Design -> Execute -> Verifier -> Evaluate loop')
   }
 
   return {
@@ -226,17 +259,26 @@ export interface SubmissionOutcome {
   readonly requiredEchoes: number
   readonly weightedScore: number
   readonly allTestsPassed: boolean
+  readonly verifierPassed: boolean | null
+  readonly isNewBest: boolean
+  readonly regressedFromBest: boolean
+  readonly earlyConverged: boolean
   readonly accepted: boolean
   readonly reachedSoftMax: boolean
   readonly reasonsNotAccepted: string[]
 }
 
-/** Deterministic gate evaluation for one `supermax_submit` call. */
+/** Deterministic gate evaluation for one `supermax_submit` call (with Route B guards & soft-tier convergence). */
 export function evaluateSubmission(opts: {
   plan: PlanRecord
   previousEchoes: number
   previousEffectiveClass: TaskClass
+  previousHistory?: readonly EchoHistoryEntry[]
+  previousBestEcho?: number | null
+  previousBestScore?: number | null
+  previousBestAllPassed?: boolean
   grade: ReviewGrade
+  verifier?: VerifierReport
   minEchoes: number
   softMaxEchoes: number
   passScore: number
@@ -259,16 +301,72 @@ export function evaluateSubmission(opts: {
     .filter((id) => !passedSet.has(id) || opts.grade.failed_test_ids.includes(id))
   const allTestsPassed = opts.grade.failed_test_ids.length === 0 && missingTests.length === 0
 
+  const verifierRan = opts.verifier?.ran === true
+  const verifierPassed = verifierRan ? opts.verifier?.passed === true : null
+  const hardOk = allTestsPassed && verifierPassed !== false
+
+  const prevBestEcho = opts.previousBestEcho ?? null
+  const prevBestScore = opts.previousBestScore ?? null
+  const prevBestHardOk = opts.previousBestAllPassed === true
+
+  const regressedFromBest =
+    prevBestEcho !== null &&
+    ((prevBestHardOk && !hardOk) ||
+      (prevBestHardOk === hardOk && prevBestScore !== null && weightedScore < prevBestScore - 0.5))
+
+  const isNewBest =
+    prevBestEcho === null ||
+    (hardOk && !prevBestHardOk) ||
+    (hardOk === prevBestHardOk && (prevBestScore === null || weightedScore >= prevBestScore - 1e-6))
+
+  // Soft-preference verified saturation check: allows concluding slightly ahead of a >= 4 soft preference
+  // ONLY when a deterministic executable verifier passed across two consecutive clean echoes at >= 9.3/10.
+  const prevEntry =
+    opts.previousHistory && opts.previousHistory.length > 0
+      ? opts.previousHistory[opts.previousHistory.length - 1]
+      : undefined
+  const minEarlyEcho = Math.max(2, Math.ceil(requiredEchoes * 0.75))
+  const earlyConverged =
+    effectiveClass === 'task' &&
+    requiredEchoes >= 4 &&
+    echo >= minEarlyEcho &&
+    echo < requiredEchoes &&
+    verifierRan &&
+    verifierPassed === true &&
+    allTestsPassed &&
+    !regressedFromBest &&
+    opts.grade.verdict === 'accept' &&
+    opts.grade.defects_found.length === 0 &&
+    opts.grade.required_fixes.length === 0 &&
+    (opts.grade.verifier_gaps?.length ?? 0) === 0 &&
+    weightedScore >= Math.max(9.3, opts.passScore + 0.8) &&
+    prevEntry !== undefined &&
+    prevEntry.allTestsPassed &&
+    prevEntry.verifierPassed === true &&
+    prevEntry.weightedScore >= Math.max(8.8, opts.passScore)
+
   const reasons: string[] = []
   if (opts.plan.task_class === 'conversational' && !opts.grade.downgrade_justified) {
-    reasons.push(`Reviewer rejected conversational downgrade; upgraded to full task requiring >= ${opts.minEchoes} echoes.`)
+    reasons.push(`Reviewer rejected conversational downgrade; upgraded to full task targeting ${opts.minEchoes} echoes.`)
   }
-  if (echo < requiredEchoes) {
-    reasons.push(`Completed echo ${echo}/${requiredEchoes} (minimum ${requiredEchoes} echoes required before delivery).`)
+  if (verifierRan && verifierPassed === false) {
+    reasons.push(
+      `Executable acceptance verifier exited with code ${opts.verifier?.exitCode ?? -1} (deterministic guardrail failed).`,
+    )
   }
   if (!allTestsPassed) {
     const failedList = Array.from(new Set([...opts.grade.failed_test_ids, ...missingTests]))
     reasons.push(`Unpassed acceptance test(s): ${failedList.join(', ')}.`)
+  }
+  if (regressedFromBest && prevBestEcho !== null) {
+    reasons.push(
+      `Quality regressed relative to Echo ${prevBestEcho} (${prevBestScore !== null ? prevBestScore.toFixed(2) : 'N/A'}/10); recover or surpass the best verified checkpoint.`,
+    )
+  }
+  if (echo < requiredEchoes && !earlyConverged) {
+    reasons.push(
+      `Completed echo ${echo}/${requiredEchoes} (soft target ${requiredEchoes} echoes not yet reached and verified saturation not yet proven).`,
+    )
   }
   if (weightedScore < opts.passScore) {
     reasons.push(`Weighted score ${weightedScore.toFixed(2)}/10 is below threshold ${opts.passScore.toFixed(2)}/10.`)
@@ -288,6 +386,10 @@ export function evaluateSubmission(opts: {
     requiredEchoes,
     weightedScore,
     allTestsPassed,
+    verifierPassed,
+    isNewBest,
+    regressedFromBest,
+    earlyConverged,
     accepted,
     reachedSoftMax,
     reasonsNotAccepted: reasons,
@@ -309,14 +411,20 @@ export const toolMetaSchema = z.discriminatedUnion('kind', [
     weightedScore: z.number(),
     accepted: z.boolean(),
     grade: reviewGradeSchema,
+    verifier: verifierReportSchema.optional(),
+    isNewBest: z.boolean().optional(),
+    regressedFromBest: z.boolean().optional(),
+    earlyConverged: z.boolean().optional(),
+    restoredFromEcho: z.number().int().positive().optional(),
+    restoredFiles: z.array(z.string()).optional(),
   }).strict(),
 ])
 export type SuperMaxToolMeta = z.infer<typeof toolMetaSchema>
 
-export function applyPlanMeta(cycle: CycleState, plan: PlanRecord, minEchoes: number): CycleState {
+export function applyPlanMeta(cycle: CycleState, plan: PlanRecord, targetEchoes: number): CycleState {
   // Never allow a duplicate `supermax_plan` in the same cycle to reset `echoes` or downgrade `'task'`.
   const effectiveClass = cycle.echoes > 0 && cycle.effectiveClass === 'task' ? 'task' : plan.task_class
-  const requiredEchoes = effectiveClass === 'conversational' ? 1 : minEchoes
+  const requiredEchoes = effectiveClass === 'conversational' ? 1 : targetEchoes
   if (cycle.plan !== null && cycle.echoes > 0) {
     return {
       ...cycle,
@@ -337,7 +445,15 @@ export function applyPlanMeta(cycle: CycleState, plan: PlanRecord, minEchoes: nu
     lastScore: null,
     lastDefects: [],
     lastFixes: [],
+    lastVerifierGaps: [],
     lastFailedTests: [],
+    lastVerifier: emptyVerifierReport(),
+    echoHistory: [],
+    bestEcho: null,
+    bestScore: null,
+    bestAllPassed: false,
+    regressedFromBest: false,
+    earlyConverged: false,
     needsUserDecision: false,
     suggestedQuestions: [],
     accepted: false,
@@ -347,6 +463,41 @@ export function applyPlanMeta(cycle: CycleState, plan: PlanRecord, minEchoes: nu
 }
 
 export function applySubmitMeta(cycle: CycleState, meta: Extract<SuperMaxToolMeta, { kind: 'submit' }>): CycleState {
+  const verifier = meta.verifier ?? emptyVerifierReport()
+  const passedSet = new Set(meta.grade.passed_test_ids.map((s) => s.trim()))
+  const missingTests = cycle.plan
+    ? cycle.plan.acceptance_tests
+        .map((t) => t.id)
+        .filter((id) => !passedSet.has(id) || meta.grade.failed_test_ids.includes(id))
+    : meta.grade.failed_test_ids
+  const failedList = Array.from(new Set([...meta.grade.failed_test_ids, ...missingTests]))
+  const allTestsPassed = failedList.length === 0
+  const verifierPassed = verifier.ran ? verifier.passed === true : null
+  const hardOk = allTestsPassed && verifierPassed !== false
+
+  const computedNewBest =
+    meta.isNewBest !== undefined
+      ? meta.isNewBest
+      : cycle.bestEcho === null ||
+        (hardOk && !cycle.bestAllPassed) ||
+        (hardOk === cycle.bestAllPassed && (cycle.bestScore === null || meta.weightedScore >= cycle.bestScore - 1e-6))
+
+  const computedRegressed =
+    meta.regressedFromBest !== undefined
+      ? meta.regressedFromBest
+      : cycle.bestEcho !== null &&
+        ((cycle.bestAllPassed && !hardOk) ||
+          (cycle.bestAllPassed === hardOk && cycle.bestScore !== null && meta.weightedScore < cycle.bestScore - 0.5))
+
+  const nextEntry: EchoHistoryEntry = {
+    echo: meta.echo,
+    weightedScore: meta.weightedScore,
+    allTestsPassed,
+    verifierRan: verifier.ran,
+    verifierPassed,
+    failedTestIds: failedList,
+  }
+
   return {
     ...cycle,
     phase: meta.accepted ? 'accepted' : 'echo',
@@ -356,7 +507,15 @@ export function applySubmitMeta(cycle: CycleState, meta: Extract<SuperMaxToolMet
     lastScore: meta.weightedScore,
     lastDefects: meta.grade.defects_found,
     lastFixes: meta.grade.required_fixes,
-    lastFailedTests: meta.grade.failed_test_ids,
+    lastVerifierGaps: meta.grade.verifier_gaps ?? [],
+    lastFailedTests: failedList,
+    lastVerifier: verifier,
+    echoHistory: [...cycle.echoHistory, nextEntry],
+    bestEcho: computedNewBest ? meta.echo : cycle.bestEcho,
+    bestScore: computedNewBest ? meta.weightedScore : cycle.bestScore,
+    bestAllPassed: computedNewBest ? hardOk : cycle.bestAllPassed,
+    regressedFromBest: computedRegressed,
+    earlyConverged: meta.earlyConverged === true,
     needsUserDecision: meta.grade.needs_user_decision,
     suggestedQuestions: meta.grade.suggested_questions,
     accepted: meta.accepted,

@@ -2,14 +2,9 @@
 /**
  * Benchmark runner for SuperMax (`smoke` / `canary` / `quick` / `full`).
  *
- * Examples:
- *   node bench/scripts/run-bench.mjs --preset smoke --dry-run
- *   node bench/scripts/run-bench.mjs --preset canary
- *   node bench/scripts/run-bench.mjs --preset quick --repeats 2
- *   node bench/scripts/run-bench.mjs --preset full
- *   node bench/scripts/run-bench.mjs --rescore bench/results/<run-dir>
+ * Supports parallel isolated workspace execution via `--concurrency <N>`.
  */
-import { spawnSync } from 'node:child_process'
+import { spawn } from 'node:child_process'
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -27,6 +22,7 @@ function parseArgs(argv) {
     tasks: null,
     modes: null,
     repeats: null,
+    concurrency: 1,
     outDir: null,
     dshBin: process.env.DSH_BIN || 'dsh',
     profile: process.env.DSH_PROFILE || '',
@@ -42,6 +38,7 @@ function parseArgs(argv) {
     else if (a === '--tasks') opts.tasks = argv[++i].split(',').map((s) => s.trim()).filter(Boolean)
     else if (a === '--modes') opts.modes = argv[++i].split(',').map((s) => s.trim()).filter(Boolean)
     else if (a === '--repeats') opts.repeats = Number(argv[++i])
+    else if (a === '--concurrency') opts.concurrency = Math.max(1, Number(argv[++i]) || 1)
     else if (a === '--out') opts.outDir = resolve(argv[++i])
     else if (a === '--dsh-bin') opts.dshBin = argv[++i]
     else if (a === '--profile') opts.profile = argv[++i]
@@ -57,8 +54,9 @@ function parseArgs(argv) {
         'Options:',
         '  --preset <smoke|canary|quick|full>   Select benchmark tier (default: canary)',
         '  --tasks <id1,id2,...>                Override task list',
-        '  --modes <off,default,deep,...>       Override mode list',
+        '  --modes <off,tier-2,default,deep>    Override mode list',
         '  --repeats <N>                        Override repeats per (task, mode)',
+        '  --concurrency <N>                    Parallel session workers (default: 1)',
         '  --profile <name>                     Pass --profile <name> to dsh',
         '  --dsh-bin <cmd>                      Custom dsh binary (default: dsh)',
         '  --no-observer                        Strip @supermax/bench-observer from patch',
@@ -86,11 +84,55 @@ function estimateCellNonCachedTokens(modeId) {
   const table = {
     'off': 8_500,
     'off-max': 13_000,
-    'default': 38_000,
-    'echo-6': 56_000,
-    'deep': 62_000,
+    'tier-2': 24_000,
+    'default': 42_000,
+    'echo-6': 58_000,
+    'deep': 82_000,
   }
-  return table[modeId] ?? 40_000
+  return table[modeId] ?? 42_000
+}
+
+function spawnAsyncCapture(cmd, args, { cwd, env, timeoutMs }) {
+  return new Promise((resolvePromise) => {
+    let timedOut = false
+    const outChunks = []
+    const errChunks = []
+    const child = spawn(cmd, args, {
+      cwd,
+      env,
+      stdio: ['ignore', 'pipe', 'pipe'],
+    })
+    child.stdout?.on('data', (b) => outChunks.push(b))
+    child.stderr?.on('data', (b) => errChunks.push(b))
+
+    const timer = setTimeout(() => {
+      timedOut = true
+      try {
+        child.kill('SIGKILL')
+      } catch {
+        /* ignore */
+      }
+    }, timeoutMs)
+
+    child.on('error', (err) => {
+      clearTimeout(timer)
+      resolvePromise({
+        status: -1,
+        timedOut,
+        stdout: Buffer.concat(outChunks).toString('utf8'),
+        stderr: `${Buffer.concat(errChunks).toString('utf8')}\n${err.message}`,
+      })
+    })
+    child.on('close', (code) => {
+      clearTimeout(timer)
+      resolvePromise({
+        status: code ?? -1,
+        timedOut,
+        stdout: Buffer.concat(outChunks).toString('utf8'),
+        stderr: Buffer.concat(errChunks).toString('utf8'),
+      })
+    })
+  })
 }
 
 function rescoreExistingDirectory(dirPath) {
@@ -110,14 +152,24 @@ function rescoreExistingDirectory(dirPath) {
     const task = taskMap.get(prev.taskId)
     if (!task) continue
 
+    const metaDir = join(cellDir, 'meta')
+    const headlessJsonl = join(metaDir, 'headless.jsonl')
+    const observerJsonl = join(metaDir, 'observer.jsonl')
+    const metrics = existsSync(headlessJsonl)
+      ? collectFullTreeMetrics({
+          headlessJsonlPath: headlessJsonl,
+          observerJsonlPath: observerJsonl,
+        })
+      : prev.metrics
+
     const scoreScriptPath = join(benchRoot, task.dir, 'score.py')
     const evaluation = evaluateRunDeliverables({
       scoreScriptPath,
       workspaceDir: join(cellDir, 'workspace'),
-      runOutDir: join(cellDir, 'meta'),
-      submits: prev.metrics?.submits ?? [],
+      runOutDir: metaDir,
+      submits: metrics?.submits ?? prev.metrics?.submits ?? [],
     })
-    const updated = { ...prev, evaluation }
+    const updated = { ...prev, metrics, evaluation }
     writeFileSync(recordPath, JSON.stringify(updated, null, 2))
     collected.push(updated)
   }
@@ -134,7 +186,7 @@ function rescoreExistingDirectory(dirPath) {
   console.log(`Re-scored ${collected.length} run(s) -> ${join(dirPath, 'report.md')} & chart.svg`)
 }
 
-function main() {
+async function main() {
   const opts = parseArgs(process.argv.slice(2))
   resolvePythonCommand()
 
@@ -179,6 +231,7 @@ function main() {
           tasks: tasks.map((t) => t.id),
           modes: modes.map((m) => m.id),
           repeats,
+          concurrency: opts.concurrency,
           totalSessions: totalCells,
           estimatedFullTreeNonCachedTokens: estTokens,
         },
@@ -196,113 +249,132 @@ function main() {
 
   writeFileSync(
     join(outRoot, 'plan.json'),
-    JSON.stringify({ preset: opts.preset, tasks: taskIds, modes: modeIds, repeats, startedAt: new Date().toISOString() }, null, 2),
+    JSON.stringify(
+      { preset: opts.preset, tasks: taskIds, modes: modeIds, repeats, concurrency: opts.concurrency, startedAt: new Date().toISOString() },
+      null,
+      2,
+    ),
   )
 
-  const results = []
+  const jobs = []
   let idx = 0
-
   for (const task of tasks) {
     const promptText = readFileSync(join(benchRoot, task.dir, 'prompt.md'), 'utf8')
     const scoreScriptPath = join(benchRoot, task.dir, 'score.py')
-
     for (const mode of modes) {
       const rawPatchPath = join(benchRoot, mode.patch)
-
       for (let rep = 1; rep <= repeats; rep++) {
         idx += 1
-        const cellId = `${task.id}__${mode.id}__r${rep}`
-        const cellDir = join(runsRoot, cellId)
-        const resultFile = join(cellDir, 'result.json')
-
-        if (opts.resumeDir && existsSync(resultFile)) {
-          console.log(`[${idx}/${totalCells}] SKIP (cached) ${cellId}`)
-          results.push(JSON.parse(readFileSync(resultFile, 'utf8')))
-          continue
-        }
-
-        const workspaceDir = join(cellDir, 'workspace')
-        const metaDir = join(cellDir, 'meta')
-        mkdirSync(workspaceDir, { recursive: true })
-        mkdirSync(metaDir, { recursive: true })
-
-        const effectivePatchPath = join(metaDir, 'mode.patch.yml')
-        writeFileSync(effectivePatchPath, buildEffectivePatch(rawPatchPath, opts.noObserver))
-
-        const headlessJsonl = join(metaDir, 'headless.jsonl')
-        const headlessErr = join(metaDir, 'headless.stderr.txt')
-        const observerJsonl = join(metaDir, 'observer.jsonl')
-
-        console.log(`[${idx}/${totalCells}] RUN  ${cellId} ...`)
-        const t0 = Date.now()
-
-        const dshArgs = []
-        if (opts.profile) dshArgs.push('--profile', opts.profile)
-        dshArgs.push('headless', '--patch', effectivePatchPath, '--json', promptText)
-
-        const childEnv = {
-          ...process.env,
-          SMX_BENCH_OUT_DIR: metaDir,
-          SMX_BENCH_WORKSPACE: workspaceDir,
-          SMX_BENCH_EXPECTED_FILES: task.deliverables.join(','),
-          ...(opts.dshHome ? { DSH_HOME: opts.dshHome } : {}),
-        }
-
-        const proc = spawnSync(opts.dshBin, dshArgs, {
-          cwd: workspaceDir,
-          env: childEnv,
-          encoding: 'utf8',
-          timeout: (task.timeoutSec ?? 420) * 1000,
-          maxBuffer: 64 * 1024 * 1024,
-        })
-        const t1 = Date.now()
-
-        writeFileSync(headlessJsonl, proc.stdout ?? '')
-        writeFileSync(headlessErr, proc.stderr ?? '')
-
-        const metrics = collectFullTreeMetrics({
-          headlessJsonlPath: headlessJsonl,
-          observerJsonlPath: observerJsonl,
-          dshHome: opts.dshHome || undefined,
-          runStartedAtMs: t0,
-          runFinishedAtMs: t1,
-        })
-
-        const evaluation = evaluateRunDeliverables({
-          scoreScriptPath,
-          workspaceDir,
-          runOutDir: metaDir,
-          submits: metrics.submits,
-        })
-
-        const cellRecord = {
-          cellId,
-          taskId: task.id,
-          domain: task.domain,
-          modeId: mode.id,
-          repeat: rep,
-          exitCode: proc.status,
-          timedOut: proc.error?.code === 'ETIMEDOUT',
-          wallClockSec: Math.round(((t1 - t0) / 1000) * 100) / 100,
-          metrics,
-          evaluation,
-        }
-        writeFileSync(resultFile, JSON.stringify(cellRecord, null, 2))
-        results.push(cellRecord)
-
-        console.log(
-          `    -> score=${evaluation.finalGrade.total_score.toFixed(2)}/100 | strict=${evaluation.finalGrade.strict_pass} | echoes=${evaluation.diagnostics.totalEchoes} | tree_io=${metrics.treeUsage.nonCachedIoTokens} tok | ${cellRecord.wallClockSec}s`,
-        )
+        jobs.push({ idx, task, promptText, scoreScriptPath, mode, rawPatchPath, rep })
       }
     }
   }
 
-  const detectedModel = results.find((r) => r.metrics?.effortsUsed)?.metrics?.plan?.model ?? undefined
+  const results = new Array(jobs.length)
+  let cursor = 0
+
+      const executionOrder = jobs
+        .map((_, i) => i)
+        .sort((a, b) => (jobs[b].mode.expectedEchoes ?? 0) - (jobs[a].mode.expectedEchoes ?? 0) || a - b)
+
+      async function worker() {
+        while (cursor < executionOrder.length) {
+          const jobIndex = executionOrder[cursor++]
+      const { idx: cellNum, task, promptText, scoreScriptPath, mode, rawPatchPath, rep } = jobs[jobIndex]
+      const cellId = `${task.id}__${mode.id}__r${rep}`
+      const cellDir = join(runsRoot, cellId)
+      const resultFile = join(cellDir, 'result.json')
+
+      if (opts.resumeDir && existsSync(resultFile)) {
+        console.log(`[${cellNum}/${totalCells}] SKIP (cached) ${cellId}`)
+        results[jobIndex] = JSON.parse(readFileSync(resultFile, 'utf8'))
+        continue
+      }
+
+      const workspaceDir = join(cellDir, 'workspace')
+      const metaDir = join(cellDir, 'meta')
+      mkdirSync(workspaceDir, { recursive: true })
+      mkdirSync(metaDir, { recursive: true })
+
+      const effectivePatchPath = join(metaDir, 'mode.patch.yml')
+      writeFileSync(effectivePatchPath, buildEffectivePatch(rawPatchPath, opts.noObserver))
+
+      const headlessJsonl = join(metaDir, 'headless.jsonl')
+      const headlessErr = join(metaDir, 'headless.stderr.txt')
+      const observerJsonl = join(metaDir, 'observer.jsonl')
+
+      console.log(`[${cellNum}/${totalCells}] RUN  ${cellId} ...`)
+      const t0 = Date.now()
+
+      const dshArgs = opts.profile
+        ? ['--profile', opts.profile, '--patch', effectivePatchPath, '--json', promptText]
+        : ['headless', '--patch', effectivePatchPath, '--json', promptText]
+
+      const childEnv = {
+        ...process.env,
+        SMX_BENCH_OUT_DIR: metaDir,
+        SMX_BENCH_WORKSPACE: workspaceDir,
+        SMX_BENCH_EXPECTED_FILES: task.deliverables.join(','),
+        ...(opts.dshHome ? { DSH_HOME: opts.dshHome } : {}),
+      }
+
+      const echoes = mode.expectedEchoes ?? 0
+      const modeScale = echoes >= 8 ? 3.2 : echoes >= 4 ? 2.2 : echoes >= 2 ? 1.6 : 1.15
+      const proc = await spawnAsyncCapture(opts.dshBin, dshArgs, {
+        cwd: workspaceDir,
+        env: childEnv,
+        timeoutMs: Math.round((task.timeoutSec ?? 480) * modeScale * 1000),
+      })
+      const t1 = Date.now()
+
+      writeFileSync(headlessJsonl, proc.stdout)
+      writeFileSync(headlessErr, proc.stderr)
+
+      const metrics = collectFullTreeMetrics({
+        headlessJsonlPath: headlessJsonl,
+        observerJsonlPath: observerJsonl,
+        dshHome: opts.dshHome || undefined,
+        runStartedAtMs: t0,
+        runFinishedAtMs: t1,
+      })
+
+      const evaluation = evaluateRunDeliverables({
+        scoreScriptPath,
+        workspaceDir,
+        runOutDir: metaDir,
+        submits: metrics.submits,
+      })
+
+      const cellRecord = {
+        cellId,
+        taskId: task.id,
+        domain: task.domain,
+        modeId: mode.id,
+        repeat: rep,
+        exitCode: proc.status,
+        timedOut: proc.timedOut,
+        wallClockSec: Math.round(((t1 - t0) / 1000) * 100) / 100,
+        metrics,
+        evaluation,
+      }
+      writeFileSync(resultFile, JSON.stringify(cellRecord, null, 2))
+      results[jobIndex] = cellRecord
+
+      console.log(
+        `[${cellNum}/${totalCells}] DONE ${cellId} -> score=${evaluation.finalGrade.total_score.toFixed(2)}/100 | strict=${evaluation.finalGrade.strict_pass} | echoes=${evaluation.diagnostics.totalEchoes} | tree_io=${metrics.treeUsage.nonCachedIoTokens} tok | ${cellRecord.wallClockSec}s`,
+      )
+    }
+  }
+
+  const workerCount = Math.min(opts.concurrency, jobs.length)
+  await Promise.all(Array.from({ length: workerCount }, () => worker()))
+
+  const detectedModel = results.find((r) => r?.metrics?.effortsUsed)?.metrics?.plan?.model ?? 'deepseek-flash'
   const summary = aggregateBenchmarkRuns({
     manifest,
     presetName: opts.preset,
     runs: results,
-    metadata: { model: detectedModel, totalSessions: results.length },
+    metadata: { model: detectedModel, totalSessions: results.length, concurrency: opts.concurrency },
   })
 
   const summaryPath = join(outRoot, 'summary.json')
@@ -315,4 +387,7 @@ function main() {
   console.log(`\nBenchmark complete! Report written to:\n  ${reportPath}\n  ${chartPath}\n  ${summaryPath}`)
 }
 
-main()
+main().catch((err) => {
+  console.error(err)
+  process.exit(1)
+})

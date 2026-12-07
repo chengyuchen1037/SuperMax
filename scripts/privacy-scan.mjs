@@ -47,7 +47,7 @@ function localPatterns() {
 
 const all = process.argv.includes('--all')
 const files = (all
-  ? git(['ls-files'])
+  ? git(['ls-files', '--cached', '--others', '--exclude-standard'])
   : git(['diff', '--cached', '--name-only', '--diff-filter=ACMR'])
 ).split('\n').filter(Boolean).filter((f) => !SKIP.some((re) => re.test(f)))
 

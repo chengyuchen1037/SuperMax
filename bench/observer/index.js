@@ -221,6 +221,10 @@ export function apply(ctx, rawConfig = {}) {
           failedTests: sm.grade?.failed_test_ids ?? [],
           defectsCount: sm.grade?.defects_found?.length ?? 0,
           fixesCount: sm.grade?.required_fixes?.length ?? 0,
+          verifierRan: sm.verifier?.ran === true,
+          verifierPassed: sm.verifier?.passed ?? null,
+          earlyConverged: sm.earlyConverged === true,
+          regressedFromBest: sm.regressedFromBest === true,
           snapshotDir: `snapshots/echo-${String(echo).padStart(2, '0')}`,
           copiedFiles: copied,
         })

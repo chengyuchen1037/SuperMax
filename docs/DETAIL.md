@@ -1,34 +1,35 @@
-![SuperMax — Multi-Round Review & Delivery Plugin for DeepSeek Harness](assets/hero-banner.en.svg)
+![SuperMax — Multi-Round Review & Dual-Loop Harness RSI Plugin for DeepSeek Harness](assets/hero-banner.en.svg)
 
-**SuperMax (`dsh-supermax`)** is a deep-delivery plugin for DeepSeek Harness (`dsh`). Enabling the **SuperMax** toggle in the chat composer switches the active model to its highest reasoning effort and runs an iterative **Plan → Execute & Self-Check → Independent Subagent Review** loop (at least 4 review rounds by default), delivering the final answer once all acceptance checks pass.
+**SuperMax (`dsh-supermax`)** is a deep-delivery and verification harness plugin for DeepSeek Harness (`dsh`). Clicking the **SuperMax** toggle in the chat composer switches the active model to its highest reasoning effort, pops up an upward **`2 / 4 / 8` soft iteration preference selector** above the button, and runs a structured **Upfront Acceptance Contract → Deliverable + Monotonic Verifier Ratchet → Best-of-Echo Snapshot Guard & Clean-Context Subagent Review** loop.
 
 ## Why SuperMax
 
-| Common Issue | Ordinary Single-Turn (`OFF`) | With SuperMax (`ON`) |
+| Common Failure Mode | Ordinary Single-Turn (`OFF`) | With SuperMax (`2 / 4 / 8` Soft Tiers) |
 |---|---|---|
-| **Unverified first drafts** | Ships the first plausible draft immediately, often missing edge cases or formatting details | Calls `supermax_plan` upfront to break down steps, scoring dimensions, and concrete acceptance checks |
-| **Same-context blind spots** | Self-reviewing inside the same conversation context tends to overlook earlier mistakes | Every `supermax_submit` spawns a clean-context Reviewer Subagent on the same model to inspect workspace files directly |
-| **Mid-task interruptions** | Multi-step tasks frequently pause after Step 1 to ask *"Should I proceed?"* in plain text | Continues automatically within the turn until checks pass, using the question tool only when user input is genuinely needed |
-| **`/goal` coordination** | Custom continuation loops can conflict with `/goal` progress tracking | Integrates cleanly with `dsh` multi-agent sessions and `/goal`, unlocking goal completion after round acceptance |
+| **Unverified first drafts** | Ships the first plausible draft immediately, often missing subtle edge cases or layout polish | Calls `supermax_plan` upfront to lock decomposition steps, weighted rubrics, and falsifiable acceptance tests |
+| **Same-context blind spots** | Self-reviewing inside the same context tends to replicate earlier assumptions | Every `supermax_submit` executes `verifier_command` first, then spawns a clean-context Reviewer Subagent to grade both the artifact and `verifier_gaps` |
+| **Late-round regressions** | Fixing one issue in a later round can break an invariant that already passed | **Monotonic Verifier Ratchet** expands assertions add-only while archiving Best-of-Echo snapshots in OS temp storage (`restore_best_snapshot`) |
+| **Rigid fixed-iteration waste** | Hard-coded round counts overspend tokens on simple tasks or stop early on complex ones | Upward **`2 / 4 / 8` soft preference pill** scales depth and converges cleanly via verified deterministic saturation (`>= 9.3/10` across two consecutive verified rounds) |
+| **Mid-task stops & `/goal` drift** | Multi-step tasks frequently stop after Step 1 asking *"Should I proceed?"* in prose | Continues automatically within the turn until checks pass, coordinating natively with `/goal` |
 
 ## How It Works
 
-![SuperMax Composer Control Comparison (OFF vs Active Flowing ON)](assets/composer-toggle-demo.en.webp)
+![SuperMax Composer Toggle & Upward 2 / 4 / 8 Soft Tier Popover Demo](assets/composer-toggle-demo.en.webp)
 
-![SuperMax Execution & Review Workflow](assets/architecture-flow.en.svg)
+![SuperMax Dual-Loop Harness RSI & Execution Workflow](assets/architecture-flow.en.svg)
 
-- **Frosted Flowing Toggle & Minimal Counter**: Mounts into `conversation.input.left` on Web and Desktop. Shows a token-cost reminder when OFF, and switches on activation to a frosted-rim flowing capsule paired with a minimal `Echo 0`, `Echo 1`, ... progress counter (respecting `prefers-reduced-motion`).
-- **Automatic Top Reasoning Effort & Restore**: Dynamically selects the highest reasoning tier supported by the current model adapter, keeps it active across mid-session model switches, and restores the prior setting when turned off.
-- **Task Scoping & Flexible Iteration Count**: Coding, charting, writing, debugging, data analysis, and fact-checking tasks run at least `4` reviewed iterations (`minEchoes = 4`), with a soft prompt at `8` iterations (`softMaxEchoes = 8`) and no forced cutoff.
-- **Persistent Session State**: Toggle state and iteration progress are reconstructed from standard `dsh` session events, surviving page reloads, session `resume`, and `fork`.
+- **Frosted Flowing Toggle & Upward `2 / 4 / 8` Tier Popover**: Mounts into `conversation.input.left` on Web and Desktop. Clicking **SuperMax** activates it and pops up the `2 / 4 / 8` soft iteration pill directly above the button (`4` selected by default; hover the button or click `Echo X · ~T` anytime to reopen), respecting `prefers-reduced-motion`.
+- **Automatic Top Reasoning Effort & Restore**: Dynamically selects the highest reasoning tier supported by the current model adapter and restores the prior setting when turned OFF.
+- **Executable Verifier Ratchet & Ephemeral Snapshot Safety**: Runs `verifier_command` on the host before spawning the Reviewer Subagent; Best-of-Echo snapshots stay strictly in OS temp storage and clean up automatically on turn end.
+- **Persistent Session State**: Toggle state, selected `2 / 4 / 8` tier, and Echo progress fold from standard `dsh` session events, surviving reloads, `resume`, and `fork`.
 
 ## Activating SuperMax
 
 | Surface | Action |
 |---|---|
-| **Web / Desktop UI** | Click the **SuperMax** pill in the bottom-left composer toolbar |
-| **Slash Command** | Run `/supermax on`, `/supermax off`, or `/supermax status` |
-| **Headless / CI** | Set `defaultOn: true` under `id: supermax` in `cordis.patch.yml` or `--patch` |
+| **Web / Desktop UI** | Click the **SuperMax** pill in the bottom-left composer toolbar, then select **`2`**, **`4`**, or **`8`** in the upward floating popover |
+| **Slash Command** | Run `/supermax on`, `/supermax off`, `/supermax 2`, `/supermax 4`, `/supermax 8`, or `/supermax status` |
+| **Headless / CI** | Set `defaultOn: true` and `minEchoes: 2 \| 4 \| 8` under `id: supermax` in `cordis.patch.yml` or `--patch` |
 
 ## Configuration
 
@@ -37,11 +38,13 @@ Override options under `id: supermax` in your profile `cordis.patch.yml`:
 | Option | Type | Default | Description |
 |---|---|---:|---|
 | `defaultOn` | `boolean` | `false` | Enable SuperMax automatically on new top-level sessions |
-| `tokenMultiplier` | `integer` | `4` | Reference minimum token multiplier |
-| `minEchoes` | `integer` | `4` | Minimum number of reviewed iterations required before delivery |
-| `softMaxEchoes` | `integer` | `8` | Soft iteration threshold (`>= minEchoes`) |
+| `tokenMultiplier` | `integer` | `4` | Reference full-tree token multiplier for default tier |
+| `minEchoes` | `integer` | `4` | Default soft iteration count preference (`2`, `4`, or `8`) |
+| `softMaxEchoes` | `integer` | `8` | Soft upper iteration prompt threshold (`>= minEchoes`) |
 | `passScore` | `number` | `8` | Minimum weighted score in `(0, 10]` required to pass |
 | `maxConsecutiveEmptySteers` | `integer` | `6` | Safety limit for consecutive zero-tool turns |
+| `policyGuidance` | `string` | `""` | Optional offline-evolved policy guidance overlay (`<= 2000` chars) |
+| `reviewerGuidance` | `string` | `""` | Optional offline-evolved reviewer calibration overlay (`<= 2000` chars) |
 
 ```yaml
 - id: supermax
@@ -53,8 +56,10 @@ Override options under `id: supermax` in your profile `cordis.patch.yml`:
     passScore: 8.5
 ```
 
-## Quantitative Benchmark Suite
+## Quantitative Benchmark Suite & Sandbox Verification
 
-![Built-In Quantitative Benchmark Suite](assets/benchmark-suite.en.svg)
+![Quantitative Benchmark & Disjoint RSI Suite](assets/benchmark-suite.en.svg)
 
-The repository includes a 6-task deterministic Python benchmark suite under `bench/` comparing `off`, `default` (`4` echoes), and `deep` (`6` echoes) modes on quality and full-tree token usage.
+![Sandbox Empirical Verification: Soft-Tier Token Scaling & Regularized RSI Gate](assets/benchmark-results.en.svg)
+
+The repository includes a 15-task deterministic Python suite (`12` held-out tasks + `3` strictly disjoint evolution tasks) under `bench/`. Across 69 live multi-agent session trees evaluated in an isolated Linux virtualization sandbox, the `2 / 4 / 8` soft preferences scaled full-tree non-cached I/O tokens by **`2.82× / 4.00× / 6.06×`** with **`FAR = 0.0%`** and **`ERR = 0.0%`**, while offline regularized evolution—informed by **Meta-Harness** (`arXiv:2603.28052`), **RRSI** (`arXiv:2609.24972`), **ModularRSI** (`arXiv:2609.14857`), **AutoHarness** (`arXiv:2603.03329`), **Harness²** (`arXiv:2610.14224`), **Darwin Gödel Machine** (`arXiv:2505.22954`), and **GEPA**—pruned verbose prompt bloat via multi-objective Pareto selection.

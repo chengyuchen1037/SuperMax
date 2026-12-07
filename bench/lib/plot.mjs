@@ -31,6 +31,7 @@ export function renderBenchmarkSummarySvg(summary) {
   const modePalette = {
     'off': '#8C857B',
     'off-max': '#6E7F8D',
+    'tier-2': '#C88A36',
     'default': '#D97757',
     'echo-6': '#C96442',
     'deep': '#2E6F65',
@@ -40,9 +41,10 @@ export function renderBenchmarkSummarySvg(summary) {
     const map = {
       'off': 'OFF',
       'off-max': 'OFF (Max)',
-      'default': 'Default (4E)',
+      'tier-2': 'Tier 2 (2E)',
+      'default': 'Tier 4 (4E)',
       'echo-6': 'Echo-6',
-      'deep': 'Deep (6E+)',
+      'deep': 'Tier 8 (8E)',
     }
     return map[m.modeId] ?? m.modeId
   }

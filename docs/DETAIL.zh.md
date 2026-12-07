@@ -1,34 +1,35 @@
-![SuperMax — DeepSeek Harness 多轮审阅交付插件](assets/hero-banner.svg)
+![SuperMax — DeepSeek Harness 多轮审阅与双层自演化交付插件](assets/hero-banner.svg)
 
-**SuperMax (`dsh-supermax`)** 是面向 DeepSeek Harness (`dsh`) 的深度交付插件。开启输入框左下角的 **SuperMax** 按钮后，插件会自动将当前模型切换至最高思考档位，按「**制定验收标准 → 多轮实现自查 → 独立同模型子智能体审阅修正**」的闭环运行（默认至少完成 4 轮审阅），在全部验收项通过后再向用户输出最终结果。
+**SuperMax (`dsh-supermax`)** 是面向 DeepSeek Harness (`dsh`) 的深度交付与编排增强插件。点击输入框左下角的 **SuperMax** 按钮开启后，按钮正上方会弹出 **`2 / 4 / 8` 软迭代次数偏好档位浮层**，自动将当前模型切换至最高思考档位，并按「**锁定事前验收标准 → 产物与可执行校验棘轮双轨演进 → 最优快照防回退 + 独立子智能体审阅**」的闭环交付结果。
 
 ## 为什么使用 SuperMax
 
-| 常见问题 | 常规单轮模式 | 开启 SuperMax 后 |
+| 常见问题 | 常规单轮模式（`OFF`） | 开启 SuperMax（`2 / 4 / 8` 软档位） |
 |---|---|---|
-| **首版草稿漏细节** | 给出第一版结果即结束，容易遗漏边界条件、计算核对或排版细节 | 先通过 `supermax_plan` 拆解步骤、设定评分维度与具体验收项，执行过程不再偏离目标 |
-| **同上下文自查盲区** | 在同一对话上下文内自我检查，容易顺着原有思路忽略错误 | 每轮 `supermax_submit` 启动全新上下文的同模型子智能体独立检查工作区文件，给出具体修改项 |
-| **做一半停下等确认** | 多步任务常在第一步后追问“是否继续”，打断自动化执行 | 未通过验收前自动在当前回合内续推；遇到确实需要用户拍板的分歧时通过提问工具交互 |
-| **长任务衔接体验** | 多轮推进容易与 `/goal` 目标状态脱节 | 与 `dsh` 原生多智能体及 `/goal` 模式协同工作，当前轮验收通过后再推进目标完成状态 |
+| **首版草稿漏边界** | 给出第一版结果即结束，容易遗漏耦合约束、对账细节或排版瑕疵 | 先经 `supermax_plan` 锁定任务拆解、加权评分维度与可证伪验收项，执行过程不偏离目标 |
+| **同上下文自查盲区** | 在同一对话上下文内自我检查，容易顺着原有思路忽略错误 | 每轮 `supermax_submit` 先跑宿主确定性校验，再派全新上下文同模型子智能体独立复核产物与漏测项（`verifier_gaps`） |
+| **多轮迭代“越改越坏”** | 后一轮修补局部细节时可能破坏前一轮已通过的约束 | **单调校验棘轮**要求每轮只增不减回归断言，并在临时目录存档历史最高分快照，支持 `restore_best_snapshot` 回滚 |
+| **固定死轮数的资源浪费** | 简单任务硬跑满高轮次浪费 Token，复杂任务轮数不足难收敛 | 上方弹出 **`2 / 4 / 8` 软迭代偏好**，达标且连续两轮通过确定性校验并零缺陷（`>= 9.3/10`）时智能饱和收敛 |
+| **长任务与 `/goal` 衔接** | 多步推进常在第一步后追问“是否继续”或与 `/goal` 状态脱节 | 未通过验收前在回合内自动续推；原生协同 `/goal` 模式，本轮验收通过后才推进目标完成状态 |
 
 ## 工作流程
 
-![SuperMax 客户端输入栏开关对比（未开启 vs 开启流光态）](assets/composer-toggle-demo.webp)
+![SuperMax 输入栏开关与上方 2 / 4 / 8 软迭代档位浮层演示](assets/composer-toggle-demo.webp)
 
-![SuperMax 工作流程与组件协作](assets/architecture-flow.svg)
+![SuperMax 双层 Harness RSI 工作流程与组件协作](assets/architecture-flow.svg)
 
-- **流光胶囊开关与简洁状态提示**：挂载于 Web 与 Desktop 输入栏左侧（`conversation.input.left`）。未开启时提示 `注意：开启将极大增加token消耗`；开启后呈现内圈磨砂横向流动效果，并在右侧显示当前轮次（`Echo 0`、`Echo 1`…），支持系统减少动态效果（`prefers-reduced-motion`）设置。
-- **最高推理档位自动切换与恢复**：动态读取当前模型支持的推理档位并切换至最高档；中途切换模型时自动保持最高档，关闭 SuperMax 后恢复原有档位设置。
-- **任务分级与弹性轮数**：编码、绘图、写作、调试、数据分析及信息核实任务默认至少完成 `4` 轮独立审阅（`minEchoes = 4`），在 `8` 轮（`softMaxEchoes = 8`）处提示评估边际收益，不设硬性截断。
-- **跨刷新与恢复持久保存**：开关状态与当前轮次进度随 `dsh` 标准会话记录自动保存，刷新页面、恢复历史会话（`resume`）或分叉会话（`fork`）后保持一致。
+- **流光胶囊开关与上方 `2 / 4 / 8` 档位浮层**：挂载于 Web 与 Desktop 输入栏左侧（`conversation.input.left`）。点击 **SuperMax** 开启时在按钮正上方弹出 `2 / 4 / 8` 三档软迭代偏好（默认 `4` 档；悬停按钮或点击右侧 `Echo X · ~T` 计数可随时重开），兼容 `prefers-reduced-motion` 设置。
+- **最高推理档位自动切换与恢复**：动态读取当前模型支持的最高推理档位并保持锁定，关闭后恢复原有档位。
+- **可执行校验棘轮与最优快照保护**：宿主在独立审阅前先运行 `verifier_command` 硬护栏；临时最优快照仅存于系统临时目录并在回合结束时清理，零工作区残留。
+- **跨刷新、恢复与分叉持久一致**：开关状态、所选档位与轮次轨迹完全通过 `dsh` 标准会话事件折叠还原。
 
 ## 开启与使用
 
 | 使用场景 | 操作方式 |
 |---|---|
-| **Web / Desktop 客户端** | 点击输入框左下方的 **SuperMax** 按钮切换开关 |
-| **斜杠命令** | 在对话框输入 `/supermax on`、`/supermax off` 或 `/supermax status` |
-| **Headless / CI 模式** | 在 `cordis.patch.yml` 或 `--patch` 配置文件中设置 `defaultOn: true` |
+| **Web / Desktop 客户端** | 点击输入框左下方的 **SuperMax** 按钮，并在上方弹出的 **`2 / 4 / 8`** 浮层中选择软迭代档位 |
+| **斜杠命令** | 输入 `/supermax on`、`/supermax off`、`/supermax 2`、`/supermax 4`、`/supermax 8` 或 `/supermax status` |
+| **Headless / CI 模式** | 在 `cordis.patch.yml` 或 `--patch` 配置文件中设置 `defaultOn: true` 与 `minEchoes: 2 \| 4 \| 8` |
 
 ## 配置说明
 
@@ -36,12 +37,14 @@
 
 | 配置项 | 类型 | 默认值 | 说明 |
 |---|---|---:|---|
-| `defaultOn` | `boolean` | `false` | 新建会话时是否默认开启 SuperMax |
-| `tokenMultiplier` | `integer` | `4` | 预计最低 Token 消耗倍数参考值 |
-| `minEchoes` | `integer` | `4` | 任务放行前必须完成的最少独立审阅轮数 |
-| `softMaxEchoes` | `integer` | `8` | 软建议轮数阈值（需大于等于 `minEchoes`） |
+| `defaultOn` | `boolean` | `false` | 新建顶层会话时是否默认开启 SuperMax |
+| `tokenMultiplier` | `integer` | `4` | 预计默认档位全树 Token 消耗倍数参考值 |
+| `minEchoes` | `integer` | `4` | 默认软迭代偏好轮数（常用 `2`、`4`、`8`） |
+| `softMaxEchoes` | `integer` | `8` | 软建议上限轮数阈值（需大于等于 `minEchoes`） |
 | `passScore` | `number` | `8` | 放行所需的最低综合得分（范围 `(0, 10]`） |
 | `maxConsecutiveEmptySteers` | `integer` | `6` | 连续无工具调用空转时的安全退出上限 |
+| `policyGuidance` | `string` | `""` | 可选的离线演化主策略补充指引（`<= 2000` 字符上限） |
+| `reviewerGuidance` | `string` | `""` | 可选的离线演化评审校准指引（`<= 2000` 字符上限） |
 
 ```yaml
 - id: supermax
@@ -53,8 +56,10 @@
     passScore: 8.5
 ```
 
-## 内置定量基准套件
+## 定量基准套件与沙箱实测
 
-![内置定量基准套件](assets/benchmark-suite.svg)
+![内置定量评测与隔离演化套件](assets/benchmark-suite.svg)
 
-仓库内置 `bench/` 定量基准套件，包含 6 道确定性 Python 自动判分任务，用于横向对比 `off`、`default`（4 轮）与 `deep`（6 轮）模式的完成质量与全会话树 Token 消耗。
+![沙箱全量实测：软迭代档位 Token 缩放与离线正则化演化门控](assets/benchmark-results.svg)
+
+仓库内置 `bench/` 定量基准（12 道盲测题 + 3 道严格隔离的离线演化题）。在 69 个真实多智能体会话树实测中，`2 / 4 / 8` 软档位全树非缓存 Token 倍率分别为 **`2.82× / 4.00× / 6.06×`**，全程保持 **`FAR = 0.0%`**（零误放行）与 **`ERR = 0.0%`**（零轮间回退）；离线正则化演化（吸收 **Meta-Harness** `arXiv:2603.28052`、**RRSI** `arXiv:2609.24972`、**ModularRSI** `arXiv:2609.14857`、**AutoHarness** `arXiv:2603.03329`、**Harness²** `arXiv:2610.14224`、**DGM** `arXiv:2505.22954` 与 **GEPA** 等研究方法）通过帕累托门控有效拦截无质量增益的提示词膨胀。

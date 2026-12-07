@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "SuperMax",
-    "description": "Multi-round review and refinement workflow with maximum reasoning effort and independent subagent checks.",
+    "description": "Multi-round review and delivery workflow with 2 / 4 / 8 soft iteration tiers, maximum reasoning effort, executable verifier ratchets, snapshot rollback, and clean-context subagent grading.",
     "detail": "docs/DETAIL.md"
   }
 }
