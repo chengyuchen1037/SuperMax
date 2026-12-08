@@ -5,7 +5,7 @@
  * Supports parallel isolated workspace execution via `--concurrency <N>`.
  */
 import { spawn } from 'node:child_process'
-import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { aggregateBenchmarkRuns, renderMarkdownReport } from '../lib/report.mjs'
@@ -52,7 +52,7 @@ function parseArgs(argv) {
         'Usage: node bench/scripts/run-bench.mjs [options]',
         '',
         'Options:',
-        '  --preset <smoke|canary|quick|full>   Select benchmark tier (default: canary)',
+        '  --preset <smoke|canary|quick|frontier|full>  Select benchmark tier (default: canary)',
         '  --tasks <id1,id2,...>                Override task list',
         '  --modes <off,tier-2,default,deep>    Override mode list',
         '  --repeats <N>                        Override repeats per (task, mode)',
@@ -97,21 +97,35 @@ function spawnAsyncCapture(cmd, args, { cwd, env, timeoutMs }) {
     let timedOut = false
     const outChunks = []
     const errChunks = []
+    const isPosix = process.platform !== 'win32'
     const child = spawn(cmd, args, {
       cwd,
       env,
+      detached: isPosix,
       stdio: ['ignore', 'pipe', 'pipe'],
     })
     child.stdout?.on('data', (b) => outChunks.push(b))
     child.stderr?.on('data', (b) => errChunks.push(b))
 
-    const timer = setTimeout(() => {
-      timedOut = true
+    const killTree = () => {
+      if (isPosix && child.pid) {
+        try {
+          process.kill(-child.pid, 'SIGKILL')
+          return
+        } catch {
+          /* fallback to direct kill */
+        }
+      }
       try {
         child.kill('SIGKILL')
       } catch {
         /* ignore */
       }
+    }
+
+    const timer = setTimeout(() => {
+      timedOut = true
+      killTree()
     }, timeoutMs)
 
     child.on('error', (err) => {
@@ -125,6 +139,14 @@ function spawnAsyncCapture(cmd, args, { cwd, env, timeoutMs }) {
     })
     child.on('close', (code) => {
       clearTimeout(timer)
+      if (isPosix && child.pid) {
+        // Ensure no background solver/browser grandchildren outlive the session
+        try {
+          process.kill(-child.pid, 'SIGKILL')
+        } catch {
+          /* already exited */
+        }
+      }
       resolvePromise({
         status: code ?? -1,
         timedOut,
@@ -293,8 +315,10 @@ async function main() {
 
       const workspaceDir = join(cellDir, 'workspace')
       const metaDir = join(cellDir, 'meta')
+      const cellTmpDir = join(metaDir, 'tmp')
       mkdirSync(workspaceDir, { recursive: true })
       mkdirSync(metaDir, { recursive: true })
+      mkdirSync(cellTmpDir, { recursive: true })
 
       const effectivePatchPath = join(metaDir, 'mode.patch.yml')
       writeFileSync(effectivePatchPath, buildEffectivePatch(rawPatchPath, opts.noObserver))
@@ -312,6 +336,9 @@ async function main() {
 
       const childEnv = {
         ...process.env,
+        TMPDIR: cellTmpDir,
+        TMP: cellTmpDir,
+        TEMP: cellTmpDir,
         SMX_BENCH_OUT_DIR: metaDir,
         SMX_BENCH_WORKSPACE: workspaceDir,
         SMX_BENCH_EXPECTED_FILES: task.deliverables.join(','),
@@ -326,6 +353,11 @@ async function main() {
         timeoutMs: Math.round((task.timeoutSec ?? 480) * modeScale * 1000),
       })
       const t1 = Date.now()
+      try {
+        rmSync(cellTmpDir, { recursive: true, force: true })
+      } catch {
+        /* ignore */
+      }
 
       writeFileSync(headlessJsonl, proc.stdout)
       writeFileSync(headlessErr, proc.stderr)

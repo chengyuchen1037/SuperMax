@@ -83,6 +83,7 @@
     "bench:smoke": "node bench/scripts/run-bench.mjs --preset smoke",
     "bench:canary": "node bench/scripts/run-bench.mjs --preset canary",
     "bench:quick": "node bench/scripts/run-bench.mjs --preset quick",
+    "bench:frontier": "node bench/scripts/run-bench.mjs --preset frontier",
     "bench:full": "node bench/scripts/run-bench.mjs --preset full",
     "bench:rsi": "node bench/scripts/run-rsi.mjs",
     "bench:charts": "node bench/scripts/render-docs-charts.mjs"

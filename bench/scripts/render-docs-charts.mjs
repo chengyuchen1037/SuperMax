@@ -259,18 +259,19 @@ function renderArchitectureFlow(lang) {
 function renderBenchmarkSuite(lang, taskLadders, evoCount) {
   const zh = lang === 'zh'
   const W = 960
-  const H = 540
-
-  const lp = { x0: 266, x1: 556, yTop: 140, rowH: 27 }
+  const lp = { x0: 266, x1: 556, yTop: 140, rowH: 26 }
+  const bottomGridY = lp.yTop + (taskLadders.length - 1) * lp.rowH + 18
+  const panelH = Math.max(446, bottomGridY - 70 + 54)
+  const H = 70 + panelH + 24
   const xVal = (s) => lp.x0 + ((Math.max(40, Math.min(100, s)) - 40) / 60) * (lp.x1 - lp.x0)
 
   const domainTagColor = {
     rule_opt: { bg: '#FDF3EC', fg: '#B85C3E', zh: '规则优化', en: 'Rule/Opt' },
     constrained_text: { bg: '#EEF5F3', fg: '#2E6F65', zh: '受限写作', en: 'Writing' },
     spec_code: { bg: '#EFF2F6', fg: '#485B73', zh: '代码实现', en: 'Coding' },
+    visual_layout: { bg: '#F5EFF8', fg: '#6E4582', zh: '视觉排版', en: 'Visual/UI' },
   }
 
-  const bottomGridY = lp.yTop + (taskLadders.length - 1) * lp.rowH + 18
   const gridTicks = [40, 55, 70, 85, 100].map((v) => {
     const x = xVal(v)
     return (
@@ -315,28 +316,36 @@ function renderBenchmarkSuite(lang, taskLadders, evoCount) {
 
   const presets = zh
     ? [
-        { cmd: 'bench:smoke', spec: '1 题 × 2 模式（off / default）', tag: '快速冒烟' },
-        { cmd: 'bench:canary', spec: '1 题 × 4 模式（off / 2 / 4 / 8 档）', tag: '档位递进' },
-        { cmd: 'bench:quick', spec: '3 领域新题 × 4 模式横向对比', tag: '跨域验收' },
-        { cmd: 'bench:full', spec: `全部 ${taskLadders.length} 题 × 5 模式完整盲测矩阵`, tag: '全量盲测' },
-        { cmd: 'bench:rsi', spec: '3 道隔离演化题 × RRSI + GEPA 寻优', tag: '离线演化' },
+        { cmd: 'bench:smoke', spec: '1 题 × 2 模式（off / default）', tag: '快速冒烟', kind: 'base' },
+        { cmd: 'bench:canary', spec: '1 题 × 4 模式（off / 2 / 4 / 8 档）', tag: '档位递进', kind: 'base' },
+        { cmd: 'bench:quick', spec: '3 领域新题 × 4 模式横向对比', tag: '跨域验收', kind: 'base' },
+        { cmd: 'bench:frontier', spec: '4 道非饱和前沿题 × 5 模式（NP-hard + Chromium）', tag: '前沿区分', kind: 'frontier' },
+        { cmd: 'bench:full', spec: `全部 ${taskLadders.length} 题 × 5 模式完整盲测矩阵`, tag: '全量盲测', kind: 'full' },
+        { cmd: 'bench:rsi', spec: '3 道隔离演化题 × RRSI + GEPA 寻优', tag: '离线演化', kind: 'rsi' },
       ]
     : [
-        { cmd: 'bench:smoke', spec: '1 task × 2 modes (off / default)', tag: 'Sanity' },
-        { cmd: 'bench:canary', spec: '1 task × 4 modes (off / 2 / 4 / 8)', tag: 'Tier Curve' },
-        { cmd: 'bench:quick', spec: '3 domains × 4 modes balanced check', tag: 'Cross-Domain' },
-        { cmd: 'bench:full', spec: `All ${taskLadders.length} held-out tasks × 5 modes`, tag: 'Full Suite' },
-        { cmd: 'bench:rsi', spec: '3 disjoint evo tasks × RRSI + GEPA', tag: 'Route A RSI' },
+        { cmd: 'bench:smoke', spec: '1 task × 2 modes (off / default)', tag: 'Sanity', kind: 'base' },
+        { cmd: 'bench:canary', spec: '1 task × 4 modes (off / 2 / 4 / 8)', tag: 'Tier Curve', kind: 'base' },
+        { cmd: 'bench:quick', spec: '3 domains × 4 modes balanced check', tag: 'Cross-Domain', kind: 'base' },
+        { cmd: 'bench:frontier', spec: '4 non-saturating tasks × 5 modes (NP-hard + CDP)', tag: 'Frontier', kind: 'frontier' },
+        { cmd: 'bench:full', spec: `All ${taskLadders.length} held-out tasks × 5 modes`, tag: 'Full Suite', kind: 'full' },
+        { cmd: 'bench:rsi', spec: '3 disjoint evo tasks × RRSI + GEPA', tag: 'Route A RSI', kind: 'rsi' },
       ]
 
   const presetRows = presets.map((p, i) => {
-    const py = 248 + i * 48
-    const isRsi = i === 4
+    const py = 246 + i * 47
+    const isRsi = p.kind === 'rsi'
+    const isFrontier = p.kind === 'frontier'
+    const isFull = p.kind === 'full'
+    const fill = isRsi ? '#EEF5F3' : isFrontier ? '#FDF3EC' : isFull ? '#FDF6F2' : '#FAF9F6'
+    const stroke = isRsi ? '#B6D5CE' : isFrontier ? '#E8BEA8' : isFull ? '#F0D5C8' : '#ECE8DF'
+    const cmdFg = isRsi ? '#184A42' : isFrontier || isFull ? '#B85C3E' : '#1F1E1D'
+    const tagFg = isRsi ? '#2E6F65' : '#B85C3E'
     return `
-    <rect x="614" y="${py}" width="304" height="40" rx="7" fill="${isRsi ? '#EEF5F3' : i === 3 ? '#FDF6F2' : '#FAF9F6'}" stroke="${isRsi ? '#B6D5CE' : i === 3 ? '#F0D5C8' : '#ECE8DF'}"/>
-    <text x="624" y="${py + 16}" font-family="${MONO}" font-size="10.2" font-weight="700" fill="${isRsi ? '#184A42' : i === 3 ? '#B85C3E' : '#1F1E1D'}">${esc(p.cmd)}</text>
-    <text x="908" y="${py + 16}" text-anchor="end" font-family="${FONT}" font-size="9.6" font-weight="700" fill="${isRsi ? '#2E6F65' : '#B85C3E'}">${esc(p.tag)}</text>
-    <text x="624" y="${py + 32}" font-family="${FONT}" font-size="9.6" fill="#6B6660">${esc(p.spec)}</text>`
+    <rect x="614" y="${py}" width="304" height="40" rx="7" fill="${fill}" stroke="${stroke}"/>
+    <text x="624" y="${py + 16}" font-family="${MONO}" font-size="10.2" font-weight="700" fill="${cmdFg}">${esc(p.cmd)}</text>
+    <text x="908" y="${py + 16}" text-anchor="end" font-family="${FONT}" font-size="9.6" font-weight="700" fill="${tagFg}">${esc(p.tag)}</text>
+    <text x="624" y="${py + 32}" font-family="${FONT}" font-size="9.4" fill="#6B6660">${esc(p.spec)}</text>`
   })
 
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(title)}">
@@ -345,7 +354,7 @@ function renderBenchmarkSuite(lang, taskLadders, evoCount) {
   <text x="28" y="34" font-family="${FONT}" font-size="16" font-weight="700" fill="#1F1E1D">${esc(title)}</text>
   <text x="28" y="54" font-family="${FONT}" font-size="11.5" fill="#6B6660">${esc(sub)}</text>
 
-  <rect x="24" y="70" width="560" height="446" rx="12" fill="#FFFFFF" stroke="#E8E4DC"/>
+  <rect x="24" y="70" width="560" height="${panelH}" rx="12" fill="#FFFFFF" stroke="#E8E4DC"/>
   <text x="38" y="94" font-family="${FONT}" font-size="13" font-weight="700" fill="#1F1E1D">${esc(zh ? `${taskLadders.length} 道盲测题三层分值标尺（0–100 分）` : `${taskLadders.length}-Task Held-Out 3-Tier Scoring Scale (0–100)`)}</text>
 
   <circle cx="44" cy="114" r="4.5" fill="#8C857B"/>
@@ -358,9 +367,9 @@ function renderBenchmarkSuite(lang, taskLadders, evoCount) {
   ${gridTicks.join('\n  ')}
   ${rowsSvg.join('\n')}
 
-  <text x="304" y="498" text-anchor="middle" font-family="${FONT}" font-size="10" fill="#6B6660">${esc(zh ? '总分构成：基础规则 (40) + 耦合约束与自审计对账 (35) + 全局最优/对抗边界 (25)' : 'Score = Base Rules (40) + Coupled Constraints & Audit (35) + Optimality & Adversarial Edges (25)')}</text>
+  <text x="304" y="${bottomGridY + 38}" text-anchor="middle" font-family="${FONT}" font-size="10" fill="#6B6660">${esc(zh ? '总分构成：基础规则 (40) + 耦合约束与自审计对账 (35) + 全局最优/连续美学 (25)' : 'Score = Base Rules (40) + Coupled & Geometric Guards (35) + Continuous Optimality (25)')}</text>
 
-  <rect x="600" y="70" width="336" height="446" rx="12" fill="#FFFFFF" stroke="#E8E4DC"/>
+  <rect x="600" y="70" width="336" height="${panelH}" rx="12" fill="#FFFFFF" stroke="#E8E4DC"/>
   <text x="614" y="94" font-family="${FONT}" font-size="13" font-weight="700" fill="#1F1E1D">${esc(zh ? '五组对照模式与演化套件' : '5 Control Modes & RSI Suite')}</text>
   <text x="614" y="113" font-family="${FONT}" font-size="10.2" fill="#6B6660">${esc(zh ? '完整追踪 Score · η · ERR · RCE · FAR 诊断指标' : 'Tracks Score · η · ERR · RCE · FAR diagnostics')}</text>
 
@@ -377,84 +386,118 @@ function renderBenchmarkSuite(lang, taskLadders, evoCount) {
 }
 
 // ---------------------------------------------------------------------------
-// 4. Empirical Verification & Regularized RSI Results SVG (zh & en) — 960 x 390
+// 4. Empirical Verification & Regularized RSI Results SVG (zh & en) — 960 x 504
 // ---------------------------------------------------------------------------
 function renderEmpiricalResults(lang) {
   const zh = lang === 'zh'
   const W = 960
-  const H = 390
+  const H = 504
 
   const title = zh
-    ? '沙箱全量实测：软迭代档位 Token 缩放与离线正则化演化帕累托门控'
-    : 'Sandbox Empirical Verification: Soft-Tier Token Scaling & Regularized RSI Gate'
+    ? '沙箱全量实测：前沿套件质量递进、软档位 Token 缩放与离线防膨胀门控'
+    : 'Sandbox Empirical Verification: Frontier Quality Gains, Token Scaling & Anti-Bloat RSI'
   const sub = zh
-    ? '基于 69 个真实多智能体会话树（12 题 × 5 模式共 60 盲测会话 + 3 隔离题 × 3 候选共 9 演化会话，累计 10.48M 非缓存 I/O Token）'
-    : 'Measured across 69 live session trees (60 held-out 12×5 matrix + 9 disjoint RSI runs; 10.48M non-cached I/O tokens, 159.1M total)'
+    ? '基于 89 个真实多智能体会话树（20 前沿区分会话 + 60 封闭基线会话 + 9 隔离演化会话，累计 1,554 万非缓存 I/O Token）'
+    : 'Measured across 89 live multi-agent session trees (20 frontier + 60 regression baseline + 9 disjoint RSI; 15.54M non-cached I/O tokens)'
 
-  const tierModes = [
-    { label: 'OFF', tok: 53992, mult: '1.00×', far: '—', err: '—', col: '#8C857B' },
-    { label: 'OFF (Max)', tok: 52118, mult: '0.97×', far: '—', err: '—', col: '#6E7F8D' },
-    { label: zh ? '2 档 (~2E)' : 'Tier 2 (~2E)', tok: 152517, mult: '2.82×', far: '0.0%', err: '0.0%', col: '#C88A36' },
-    { label: zh ? '4 档 (~4E)' : 'Tier 4 (~4E)', tok: 216160, mult: '4.00×', far: '0.0%', err: '0.0%', col: '#D97757' },
-    { label: zh ? '8 档 (~8E)' : 'Tier 8 (~8E)', tok: 327113, mult: '6.06×', far: '0.0%', err: '0.0%', col: '#2E6F65' },
+  const frontierModes = [
+    { label: 'OFF', score: 91.97, sd: '11.2', tok: '119.6K', mult: '1.00×', col: '#8C857B' },
+    { label: 'OFF (Max)', score: 97.25, sd: '1.6', tok: '158.0K', mult: '1.32×', col: '#6E7F8D' },
+    { label: zh ? '2 档 (~2E)' : 'Tier 2 (~2E)', score: 97.17, sd: '3.6', tok: '218.4K', mult: '1.83×', col: '#C88A36' },
+    { label: zh ? '4 档 (~4E)' : 'Tier 4 (~4E)', score: 97.52, sd: '2.7', tok: '311.9K', mult: '2.61×', col: '#D97757' },
+    { label: zh ? '8 档 (~8E)' : 'Tier 8 (~8E)', score: 98.35, sd: '2.0', tok: '457.7K', mult: '3.83×', col: '#2E6F65' },
   ]
 
-  const maxTok = 360000
-  const barX0 = 132
-  const barMaxW = 248
-  const tierRows = tierModes.map((m, idx) => {
-    const y = 134 + idx * 42
-    const bw = Math.max(8, (m.tok / maxTok) * barMaxW)
+  const barX0 = 122
+  const barMaxW = 154
+  const frontierRows = frontierModes.map((m, idx) => {
+    const y = 132 + idx * 38
+    const bw = Math.max(12, ((m.score - 85) / 15) * barMaxW)
     return `
-    <text x="38" y="${y + 15}" font-family="${FONT}" font-size="10.8" font-weight="600" fill="#1F1E1D">${esc(m.label)}</text>
-    <rect x="${barX0}" y="${y + 2}" width="${bw.toFixed(1)}" height="18" rx="5" fill="${m.col}" fill-opacity="0.9"/>
-    <text x="${(barX0 + bw + 7).toFixed(1)}" y="${y + 15}" font-family="${MONO}" font-size="10" font-weight="700" fill="#1F1E1D">${(m.tok / 1000).toFixed(1)}K (${m.mult})</text>`
+    <text x="38" y="${y + 15}" font-family="${FONT}" font-size="10.4" font-weight="600" fill="#1F1E1D">${esc(m.label)}</text>
+    <rect x="${barX0}" y="${y + 2}" width="${barMaxW}" height="18" rx="5" fill="#F2EFE9"/>
+    <rect x="${barX0}" y="${y + 2}" width="${bw.toFixed(1)}" height="18" rx="5" fill="${m.col}" fill-opacity="0.92"/>
+    <text x="284" y="${y + 15}" font-family="${MONO}" font-size="9.5" font-weight="700" fill="#1F1E1D">${m.score.toFixed(2)}±${m.sd}</text>
+    <text x="470" y="${y + 15}" text-anchor="end" font-family="${MONO}" font-size="9.3" fill="#57524C">${m.tok} (${m.mult})</text>`
   })
 
-  const rsiRows = [
-    {
-      id: 'gen0-baseline',
-      chars: '0 chars',
-      parentTok: '30.4K',
-      treeTok: '85.8K',
-      rce: '0.00',
-      status: zh ? '晋级保留 (Pareto ✓)' : 'Retained (Pareto ✓)',
-      bg: '#EEF5F3',
-      border: '#9EC5BC',
-      fg: '#184A42',
-    },
-    {
-      id: 'gen1-cand1',
-      chars: '+647 chars',
-      parentTok: '56.0K (+84%)',
-      treeTok: '91.1K',
-      rce: '0.90',
-      status: zh ? '膨胀拦截 (无净增益)' : 'Pruned (Prompt Bloat)',
-      bg: '#FAF9F6',
-      border: '#E8E4DC',
-      fg: '#8C533E',
-    },
-    {
-      id: 'gen1-cand2',
-      chars: '+650 chars',
-      parentTok: '60.4K (+99%)',
-      treeTok: '110.4K',
-      rce: '1.00',
-      status: zh ? '膨胀拦截 (无净增益)' : 'Pruned (Prompt Bloat)',
-      bg: '#FAF9F6',
-      border: '#E8E4DC',
-      fg: '#8C533E',
-    },
-  ]
+  const taskHighlights = zh
+    ? [
+        {
+          id: 'ro-05-vrptw-fleet',
+          tag: '120 客户电车路径',
+          line: 'OFF 76.30 (漏发车松弛致等待 4854m) → 2 档 100.0 (J=36,689) · 8 档 [86.5→96.2→97.4]',
+          bg: '#FDF6F2',
+          border: '#F0D5C8',
+          fg: '#B85C3E',
+        },
+        {
+          id: 'ro-06-dag-mempeak',
+          tag: '160 算子显存排程',
+          line: '4 档审阅驱动单会话跃升 [79.05 → 100.0] (+20.95 分) · 8 档 [87.32 → 100.0] (J=34,538 最优)',
+          bg: '#FDF6F2',
+          border: '#F0D5C8',
+          fg: '#B85C3E',
+        },
+        {
+          id: 'vl-01-topology-svg',
+          tag: 'Chromium 拓扑图',
+          line: '全模式 100% 通过 DOM 几何无重叠与对比度硬校验 · 8 档能量 56.22 (0 穿透 / 5 交叉)',
+          bg: '#F5EFF8',
+          border: '#DFCFEA',
+          fg: '#6E4582',
+        },
+        {
+          id: 'vl-02-telemetry-board',
+          tag: '三视口响应式看板',
+          line: '人体工学罚分连续收敛 43.98 → 20.64：OFF 91.56 → OFF-Max 95.40 → 8 档 95.97 → 4 档 96.10',
+          bg: '#EEF5F3',
+          border: '#B6D5CE',
+          fg: '#184A42',
+        },
+      ]
+    : [
+        {
+          id: 'ro-05-vrptw-fleet',
+          tag: '120-Cust EV VRPTW',
+          line: 'OFF 76.30 (4854m wait blind spot) → Tier-2 100.0 (J=36,689) · Deep [86.5→96.2→97.4]',
+          bg: '#FDF6F2',
+          border: '#F0D5C8',
+          fg: '#B85C3E',
+        },
+        {
+          id: 'ro-06-dag-mempeak',
+          tag: '160-Op HBM DAG',
+          line: 'Default Echo recovery [79.05 → 100.0] (+20.95 pts) · Deep [87.32 → 100.0] (best J=34,538)',
+          bg: '#FDF6F2',
+          border: '#F0D5C8',
+          fg: '#B85C3E',
+        },
+        {
+          id: 'vl-01-topology-svg',
+          tag: 'Chromium Mesh SVG',
+          line: '100% live Blink bbox & WCAG pass · Deep layout energy 56.22 <= 110 (0 pill piercings)',
+          bg: '#F5EFF8',
+          border: '#DFCFEA',
+          fg: '#6E4582',
+        },
+        {
+          id: 'vl-02-telemetry-board',
+          tag: '3-Viewport FinOps UI',
+          line: 'Ergonomic penalty cut 43.98 → 20.64: OFF 91.56 → OFF-Max 95.40 → Deep 95.97 → Default 96.10',
+          bg: '#EEF5F3',
+          border: '#B6D5CE',
+          fg: '#184A42',
+        },
+      ]
 
-  const rsiCards = rsiRows.map((r, i) => {
-    const ry = 132 + i * 62
+  const highlightCards = taskHighlights.map((t, i) => {
+    const ry = 126 + i * 53
     return `
-    <rect x="512" y="${ry}" width="408" height="52" rx="8" fill="${r.bg}" stroke="${r.border}" stroke-width="1.2"/>
-    <text x="524" y="${ry + 20}" font-family="${MONO}" font-size="10.5" font-weight="700" fill="#1F1E1D">${esc(r.id)}</text>
-    <text x="634" y="${ry + 20}" font-family="${MONO}" font-size="9.8" fill="#6B6660">${esc(r.chars)}</text>
-    <text x="908" y="${ry + 20}" text-anchor="end" font-family="${FONT}" font-size="10" font-weight="700" fill="${r.fg}">${esc(r.status)}</text>
-    <text x="524" y="${ry + 39}" font-family="${MONO}" font-size="9.5" fill="#57524C">Score 100.0 · Parent ${esc(r.parentTok)} · Tree ${esc(r.treeTok)} · RCE ${r.rce}</text>`
+    <rect x="512" y="${ry}" width="410" height="46" rx="8" fill="${t.bg}" stroke="${t.border}" stroke-width="1.1"/>
+    <text x="522" y="${ry + 17}" font-family="${MONO}" font-size="9.8" font-weight="700" fill="#1F1E1D">${esc(t.id)}</text>
+    <text x="912" y="${ry + 17}" text-anchor="end" font-family="${FONT}" font-size="9.3" font-weight="700" fill="${t.fg}">${esc(t.tag)}</text>
+    <text x="522" y="${ry + 35}" font-family="${FONT}" font-size="9.1" fill="#4A4641">${esc(t.line)}</text>`
   })
 
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(title)}">
@@ -463,20 +506,33 @@ function renderEmpiricalResults(lang) {
   <text x="28" y="34" font-family="${FONT}" font-size="15.5" font-weight="700" fill="#1F1E1D">${esc(title)}</text>
   <text x="28" y="54" font-family="${FONT}" font-size="11" fill="#6B6660">${esc(sub)}</text>
 
-  <!-- Left Card: 2/4/8 Soft Tier Full-Tree Token Scaling & Safety -->
-  <rect x="24" y="70" width="456" height="296" rx="12" fill="#FFFFFF" stroke="#E8E4DC"/>
-  <text x="38" y="94" font-family="${FONT}" font-size="12.5" font-weight="700" fill="#1F1E1D">${esc(zh ? '12×5 盲测全树非缓存 I/O Token 缩放与零回退验证' : '12×5 Held-Out Full-Tree I/O Token Scaling & Safety')}</text>
-  <text x="38" y="113" font-family="${FONT}" font-size="10" fill="#2E6F65">${esc(zh ? '全部 60 会话 100% 严格通过 · 误放行率 FAR = 0.0% · 轮间回退率 ERR = 0.0%' : '100% Strict Pass across 60 runs · FAR = 0.0% · Echo Regression ERR = 0.0%')}</text>
-  ${tierRows.join('\n')}
-  <text x="38" y="352" font-family="${FONT}" font-size="9.6" fill="#6B6660">${esc(zh ? '注：8 档经确定性饱和门控（连续两轮校验零缺陷）平均约 4–6 轮即收敛，消耗 6.06×。' : 'Note: Tier 8 moderates to 6.06× via verified deterministic saturation once checks plateau.')}</text>
+  <!-- Top-Left Card: 4x5 Frontier Non-Saturating Suite -->
+  <rect x="24" y="70" width="460" height="278" rx="12" fill="#FFFFFF" stroke="#E8E4DC"/>
+  <text x="38" y="94" font-family="${FONT}" font-size="12.5" font-weight="700" fill="#1F1E1D">${esc(zh ? '前沿非饱和套件 4×5 实测：外部得分与全树 Token' : '4×5 Frontier Suite: External Score & Full-Tree Tokens')}</text>
+  <text x="38" y="112" font-family="${FONT}" font-size="9.8" fill="#2E6F65">${esc(zh ? '20 会话 100% 严格通过 · FAR = 0.0% · ERR = 0.0% · RCE: 11.18 → 6.04 → 5.81' : '100% Strict Pass (20 runs) · FAR = 0.0% · ERR = 0.0% · RCE: 11.18 → 6.04 → 5.81')}</text>
+  ${frontierRows.join('\n')}
+  <text x="38" y="334" font-family="${FONT}" font-size="9.3" fill="#6B6660">${esc(zh ? '归因拆解：Max 推理贡献 +5.28 分 (1.32×)；多轮独立审阅推升至 98.35 并压缩标准差 5.6×。' : 'Attribution: Max effort adds +5.28 pts (1.32×); multi-echo review lifts to 98.35 & cuts SD 5.6×.')}</text>
 
-  <!-- Right Card: Route A RRSI + GEPA Bloat Rejection & Trajectory Fix -->
-  <rect x="496" y="70" width="440" height="296" rx="12" fill="#FFFFFF" stroke="#E8E4DC"/>
-  <text x="512" y="94" font-family="${FONT}" font-size="12.5" font-weight="700" fill="#1F1E1D">${esc(zh ? '离线正则化演化（RRSI 预算 + GEPA 帕累托防膨胀）' : 'Offline Regularized RSI (RRSI Budget + GEPA Anti-Bloat)')}</text>
-  <text x="512" y="113" font-family="${FONT}" font-size="10" fill="#6B6660">${esc(zh ? '拦截无质量增益但令主会话 Token 暴涨 +84%~+99% 的冗长提示词突变' : 'Rejects verbose prompt mutations that inflate parent tokens +84%–99% at equal score')}</text>
-  ${rsiCards.join('\n')}
-  <rect x="512" y="320" width="408" height="34" rx="7" fill="#FDF6F2" stroke="#F0D5C8"/>
-  <text x="524" y="341" font-family="${FONT}" font-size="9.8" font-weight="600" fill="#9E472A">${esc(zh ? '轨迹诊断优化：补齐审阅子智能体完整题目上下文后，ct-04 审阅 Token 占比由 67% 降至 30%–41%' : 'Trajectory diagnosis fix: full-prompt Reviewer context cut ct-04 reviewer share 67% -> 30%–41%')}</text>
+  <!-- Top-Right Card: Frontier Task Trajectories -->
+  <rect x="498" y="70" width="438" height="278" rx="12" fill="#FFFFFF" stroke="#E8E4DC"/>
+  <text x="512" y="94" font-family="${FONT}" font-size="12.5" font-weight="700" fill="#1F1E1D">${esc(zh ? '分题真实轨迹：NP-Hard 连续寻优与 Chromium 视觉几何' : 'Per-Task Live Trajectories: NP-Hard & Chromium Geometry')}</text>
+  <text x="512" y="112" font-family="${FONT}" font-size="9.8" fill="#6B6660">${esc(zh ? '消除封闭小规模自证天花板，暴露单轮盲区与多轮审阅回升轨迹' : 'Breaks closed-form ceiling, exposing single-turn blind spots & multi-echo recoveries')}</text>
+  ${highlightCards.join('\n')}
+
+  <!-- Bottom Card: 12x5 Regression Baseline + 9 Disjoint RSI Runs -->
+  <rect x="24" y="362" width="912" height="120" rx="12" fill="#FFFFFF" stroke="#E8E4DC"/>
+
+  <rect x="38" y="374" width="436" height="96" rx="8" fill="#FAF9F6" stroke="#ECE8DF"/>
+  <text x="50" y="394" font-family="${FONT}" font-size="11.4" font-weight="700" fill="#1F1E1D">${esc(zh ? '12×5 封闭自证回归基线（60 会话 · 安全与档位缩放）' : '12×5 Closed-Form Safety Baseline (60 Sessions · Scaling)')}</text>
+  <text x="50" y="415" font-family="${MONO}" font-size="9.5" font-weight="700" fill="#2E6F65">${esc(zh ? '全模式 100.00 ± 0.00 (SPR 100%) · FAR = 0.0% · ERR = 0.0%' : 'All Modes 100.00 ± 0.00 (SPR 100%) · FAR = 0.0% · ERR = 0.0%')}</text>
+  <text x="50" y="435" font-family="${MONO}" font-size="9.2" fill="#4A4641">OFF 54.0K (1.00×) · T2 152.5K (2.82×) · T4 216.2K (4.00×) · T8 327.1K (6.06×)</text>
+  <text x="50" y="455" font-family="${FONT}" font-size="9.2" fill="#6B6660">${esc(zh ? '确定性饱和门控在连续两轮零缺陷校验后自动收敛，避免 8 档无益空转。' : 'Verified deterministic saturation converges early once two verified rounds pass cleanly.')}</text>
+
+  <rect x="488" y="374" width="434" height="96" rx="8" fill="#EEF5F3" stroke="#B6D5CE"/>
+  <text x="500" y="394" font-family="${FONT}" font-size="11.4" font-weight="700" fill="#184A42">${esc(zh ? '离线正则化演化门控（9 隔离会话 · RRSI + GEPA 防膨胀）' : 'Offline Regularized RSI Gate (9 Disjoint Runs · Anti-Bloat)')}</text>
+  <text x="500" y="415" font-family="${MONO}" font-size="9.4" font-weight="700" fill="#184A42">${esc(zh ? 'gen0-baseline (0 字 · 主会话 30.4K · RCE 0.00) 帕累托晋级 ✓' : 'gen0-baseline (0 chars · Parent 30.4K · RCE 0.00) Pareto ✓')}</text>
+  <text x="500" y="435" font-family="${FONT}" font-size="9.2" fill="#57524C">${esc(zh ? '拦截 +647/+650 字膨胀突变（同为 100 分但主会话 Token 暴涨 +84%~+99%）' : 'Pruned +647/+650-char mutations (+84%–99% parent token bloat at equal score)')}</text>
+  <text x="500" y="455" font-family="${FONT}" font-size="9.2" fill="#9E472A">${esc(zh ? '轨迹诊断修复审阅摘要截断后，ct-04 审阅 Token 占比由 67.0% 降至 30.2%–40.6%。' : 'Trajectory fix (8K Reviewer prompt context) cut ct-04 reviewer share 67% → 30%–41%.')}</text>
 </svg>
 `
 }

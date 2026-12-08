@@ -23,7 +23,13 @@
     "consensus_rfc",
     "trace_lock",
     "ssi_store",
-    "siread"
+    "siread",
+    "fleet_routes",
+    "dag_schedule",
+    "topology_map",
+    "telemetry_dashboard",
+    "vrptw",
+    "pareto-chart"
   ],
   "tasks": [
     {

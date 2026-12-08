@@ -1,7 +1,7 @@
 {
   "benchmarkId": "supermax-bench",
   "version": "0.2.1",
-  "description": "Deterministic 12-task quantitative benchmark suite for SuperMax orchestration across 2/4/8 soft iteration tiers.",
+  "description": "Deterministic 16-task quantitative benchmark suite for SuperMax orchestration across 2/4/8 soft iteration tiers (rule optimization, constrained writing, specification coding, and headless-Chromium visual layout).",
   "modes": [
     {
       "id": "off",
@@ -73,6 +73,22 @@
       "timeoutSec": 540
     },
     {
+      "id": "ro-05-vrptw-fleet",
+      "title": "120-Customer EV Fleet Routing with Time Windows & Fast-Charging",
+      "domain": "rule_opt",
+      "dir": "tasks/ro-05-vrptw-fleet",
+      "deliverables": ["fleet_routes.json"],
+      "timeoutSec": 720
+    },
+    {
+      "id": "ro-06-dag-mempeak",
+      "title": "160-Operator Heterogeneous ML Compute DAG & Peak HBM Schedule",
+      "domain": "rule_opt",
+      "dir": "tasks/ro-06-dag-mempeak",
+      "deliverables": ["dag_schedule.json"],
+      "timeoutSec": 720
+    },
+    {
       "id": "ct-01-incident-brief",
       "title": "12-Sentence Constrained Postmortem Brief",
       "domain": "constrained_text",
@@ -135,6 +151,22 @@
       "dir": "tasks/sc-04-ssi-mvcc",
       "deliverables": ["ssi_store.mjs"],
       "timeoutSec": 540
+    },
+    {
+      "id": "vl-01-topology-svg",
+      "title": "4-Zone 20-Service Orthogonal Distributed Mesh Topology SVG",
+      "domain": "visual_layout",
+      "dir": "tasks/vl-01-topology-svg",
+      "deliverables": ["topology_map.svg"],
+      "timeoutSec": 720
+    },
+    {
+      "id": "vl-02-telemetry-board",
+      "title": "Dual-Viewport Responsive FinOps & SLO Telemetry Dashboard",
+      "domain": "visual_layout",
+      "dir": "tasks/vl-02-telemetry-board",
+      "deliverables": ["telemetry_dashboard.html"],
+      "timeoutSec": 720
     }
   ],
   "presets": {
@@ -151,24 +183,26 @@
       "repeats": 1
     },
     "quick": {
-      "description": "Cross-domain frontier 2/4/8 tier suite (3 domains x 1 frontier task x 4 modes)",
-      "tasks": ["ro-04-fleet-maint", "ct-04-rfc-trace-pack", "sc-04-ssi-mvcc"],
+      "description": "Cross-domain 4-domain frontier 2/4/8 tier suite (4 domains x 1 frontier task x 4 modes)",
+      "tasks": ["ro-05-vrptw-fleet", "ct-04-rfc-trace-pack", "sc-04-ssi-mvcc", "vl-01-topology-svg"],
       "modes": ["off", "tier-2", "default", "deep"],
       "repeats": 1
     },
     "frontier": {
-      "description": "Frontier discriminative 3-domain suite across all 5 modes (3 tasks x 5 modes)",
-      "tasks": ["ro-04-fleet-maint", "ct-04-rfc-trace-pack", "sc-04-ssi-mvcc"],
+      "description": "Non-saturating anytime optimization & Chromium visual layout suite across all 5 modes (4 tasks x 5 modes)",
+      "tasks": ["ro-05-vrptw-fleet", "ro-06-dag-mempeak", "vl-01-topology-svg", "vl-02-telemetry-board"],
       "modes": ["off", "off-max", "tier-2", "default", "deep"],
       "repeats": 1
     },
     "full": {
-      "description": "Full 12-task x 5-mode suite across all domains and 2/4/8 tiers",
+      "description": "Full 16-task x 5-mode suite across all 4 domains and 2/4/8 tiers",
       "tasks": [
         "ro-01-canary-sched",
         "ro-02-tariff-ledger",
         "ro-03-slo-failover",
         "ro-04-fleet-maint",
+        "ro-05-vrptw-fleet",
+        "ro-06-dag-mempeak",
         "ct-01-incident-brief",
         "ct-02-bilingual-grid",
         "ct-03-rfc-adr-digest",
@@ -176,7 +210,9 @@
         "sc-01-cron-window",
         "sc-02-reactive-dag",
         "sc-03-merkle-wal",
-        "sc-04-ssi-mvcc"
+        "sc-04-ssi-mvcc",
+        "vl-01-topology-svg",
+        "vl-02-telemetry-board"
       ],
       "modes": ["off", "off-max", "tier-2", "default", "deep"],
       "repeats": 1

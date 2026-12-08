@@ -54,30 +54,47 @@ Standard single-turn chat optimizes for fast first-draft answers, which can leav
 
 ## Benchmark Suite & Empirical Results
 
-The [`bench/`](bench/README.md) directory ships **15 deterministic 0-token Python-scored tasks**—**12 held-out benchmark tasks** across rule optimization (`ro-01..04`), constrained writing (`ct-01..04`), and specification coding (`sc-01..04`), plus **3 strictly disjoint evolution tasks** (`evo-*`):
+The [`bench/`](bench/README.md) directory ships **19 deterministic 0-token Python-scored tasks**—**16 held-out benchmark tasks** across rule & NP-hard combinatorial optimization (`ro-01..06`), constrained writing (`ct-01..04`), specification coding (`sc-01..04`), and headless Chromium real-rendered visual geometry & multi-viewport responsive UI (`vl-01..02`), plus **3 strictly disjoint evolution tasks** (`evo-*`):
 
 ![Quantitative Benchmark & Disjoint RSI Suite](docs/assets/benchmark-suite.en.svg)
 
 ### Full Sandbox Empirical Verification
 
-Evaluated inside an isolated Linux virtualization sandbox running `@deepseek-ai/dsh` with `DeepSeek-V4.1-Flash` across **69 live multi-agent session trees** (`60` held-out sessions spanning all `12 tasks × 5 modes` + `9` disjoint evolution sessions across `3 candidates × 3 evo-tasks`, totaling **10.48M** non-cached full-tree I/O tokens and **159.07M** total tokens including KV-cache reads) alongside **21/21 Playwright Chromium E2E UI checks**:
+Evaluated inside an isolated Linux virtualization sandbox running `@deepseek-ai/dsh` with `DeepSeek-V4.1-Flash` across **89 live multi-agent session trees** (`20` non-saturating frontier sessions across `4 frontier tasks × 5 modes` + `60` regression baseline sessions across `12 closed-form tasks × 5 modes` + `9` disjoint evolution sessions across `3 candidates × 3 evo-tasks`, totaling **15.54M** non-cached full-tree I/O tokens) alongside **21/21 Playwright Chromium E2E UI checks**:
 
-![Sandbox Empirical Verification: Soft-Tier Token Scaling & Regularized RSI Gate](docs/assets/benchmark-results.en.svg)
+![Sandbox Empirical Verification: Frontier Quality Gains, Token Scaling & Anti-Bloat RSI](docs/assets/benchmark-results.en.svg)
 
-| Mode | Soft Tier Preference | External Score (`0–100`) | Strict Pass (`SPR`) | Avg Executed Echoes | Full-Tree Non-Cached I/O Tokens | vs `OFF` (`ρ`) | False Accept (`FAR`) | Echo Regression (`ERR`) |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| `off` | OFF (Default Effort) | **100.00** ± 0.00 | 100% | 0.0 | 53,992 | 1.00× | — | — |
-| `off-max` | OFF (`effort: max` only) | **100.00** ± 0.00 | 100% | 0.0 | 52,118 | 0.97× | — | — |
-| `tier-2` | **Tier 2** (`~2` echoes) | **100.00** ± 0.00 | 100% | 1.1 | 152,517 | **2.82×** | **0.0%** | **0.0%** |
-| `default` | **Tier 4** (`~4` echoes, default) | **100.00** ± 0.00 | 100% | 1.9 | 216,160 | **4.00×** | **0.0%** | **0.0%** |
-| `deep` | **Tier 8** (`~8` echoes, strict) | **100.00** ± 0.00 | 100% | 3.9 | 327,113 | **6.06×** | **0.0%** | **0.0%** |
+#### 1. Non-Saturating Frontier Suite (`bench:frontier`, 4 Tasks × 5 Modes = 20 Live Sessions)
+
+On large-scale continuous anytime optimization (no closed-form self-oracle) and headless Chromium Blink-rendered DOM geometry / held-out viewport tasks, the 5 control modes show clear quality progression and variance reduction:
+
+| Mode | Soft Tier Preference | External Score (`0–100`) | Strict Pass (`SPR`) | Avg Executed Echoes | Full-Tree Non-Cached I/O Tokens | vs `OFF` (`ρ`) | Reviewer Calib. Error (`RCE`) | False Accept (`FAR`) | Echo Regression (`ERR`) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| `off` | OFF (Default Effort) | **91.97** ± 11.18 | 100% | 0.0 | 119,561 | 1.00× | — | — | — |
+| `off-max` | OFF (`effort: max` only) | **97.25** ± 1.57 | 100% | 0.0 | 158,010 | 1.32× | — | — | — |
+| `tier-2` | **Tier 2** (`~2` echoes) | **97.17** ± 3.56 | 100% | 0.8 | 218,363 | **1.83×** | 11.18 | **0.0%** | — |
+| `default` | **Tier 4** (`~4` echoes, default) | **97.52** ± 2.74 | 100% | 1.0 | 311,947 | **2.61×** | **6.04** | **0.0%** | **0.0%** |
+| `deep` | **Tier 8** (`~8` echoes, strict) | **98.35** ± 2.00 | 100% | 3.3 | 457,690 | **3.83×** | **5.81** | **0.0%** | **0.0%** |
+
+**Per-Task Frontier Breakdown & Live Echo Trajectories**:
+
+| Task ID | Domain & Oracle Mechanism | `off` | `off-max` | `tier-2` | `default` | `deep` | Empirical Trajectory & Diagnostic Notes |
+|---|---|---:|---:|---:|---:|---:|---|
+| `ro-05-vrptw-fleet` | 120-Customer EV VRPTW & Fast-Charging | 76.30 | 97.43 | **100.00** | 99.61 | 97.42 | `off` omitted depot departure slack (`4854m` wait, `J=58,291`); `tier-2` reached `J=36,689`; `deep` climbed `[86.5→96.2→97.4]` |
+| `ro-06-dag-mempeak` | 160-Op 3-Stream DAG under `1080MB` HBM Cap | **100.00** | 99.21 | 96.03 | **100.00** | **100.00** | `default` stalled at `79.05` in Echo 1 and jumped **`+20.95` pts to `100.00`** after Reviewer rejection; `deep` `[87.3→100.0]` hit best `J=34,538` |
+| `vl-01-topology-svg` | 4-Zone 20-Service Mesh SVG (Chromium `1360×880`) | **100.00** | 96.97 | **100.00** | 94.37 | **100.00** | 100% strict pass on Blink live text/node bbox collision & WCAG contrast; `deep` energy `56.22` (`0` foreign pill piercings) |
+| `vl-02-telemetry-board` | 12-Svc × 24h FinOps UI (3 Viewports incl. `412×915`) | 91.56 | 95.40 | 92.63 | **96.10** | 95.97 | Continuous ergonomic penalty reduction: `off` `43.98` (`1297px` desktop height) → `off-max` `24.14` → `deep` `21.27` (`900px` zero scroll) → `default` **`20.64`** |
+
+#### 2. Closed-Form Safety & Regression Baseline (`ro-01..04 / ct-01..04 / sc-01..04`, 12 Tasks × 5 Modes = 60 Live Sessions)
+
+Across the 12 closed-form engineering and specification tasks where constraints admit exhaustive single-script verification, all 60 sessions achieved **`100.00 ± 0.00` (`SPR = 100%`, `FAR = 0.0%`, `ERR = 0.0%`)**, scaling full-tree non-cached I/O tokens across `off: 53,992 (1.00×)`, `off-max: 52,118 (0.97×)`, `tier-2: 152,517 (2.82×)`, `default: 216,160 (4.00×)`, and `deep: 327,113 (6.06×)` as a release-time regression and cost-calibration baseline.
 
 **Key Empirical Findings & Scope Boundaries**:
 
-1. **Zero False Accepts & Zero Regressions**: Across all multi-echo sessions, pairing host `verifier_command` execution with independent clean-context review achieved **`FAR = 0.0%`** and **`ERR = 0.0%`**.
-2. **Predictable Soft-Tier Cost Scaling**: The `2 / 4 / 8` soft preferences scaled full-tree non-cached I/O tokens by **`2.82× / 4.00× / 6.06×`** relative to `OFF`, with verified deterministic saturation moderating Tier 8 well below an uncurbed 8× cost.
-3. **Offline Anti-Bloat Regularization & Trajectory Diagnosis**: On the disjoint evolution suite, two LLM-proposed `+647` / `+650`-character overlays achieved `100.00` external score but inflated parent non-cached I/O tokens by **`+83.9%` to `+98.6%`** and raised `RCE` (`0.00 → 0.90–1.00`); the GEPA Pareto gate cleanly rejected both bloated candidates. Conversely, inspecting full multi-frame `zstd` session logs exposed a `600`-character truncation on Reviewer task snippets; expanding Reviewer task context to `8,000` characters reduced Reviewer token share on `ct-04-rfc-trace-pack` from **`67.0%` down to `30.2%–40.6%`**.
-4. **Ceiling Effect & Practical Scope**: On self-contained tasks whose constraints can be exhaustively checked by an in-turn `bash` script, `DeepSeek-V4.1-Flash` inside `dsh` autonomously runs 14–40 shell verification steps even in `off` mode, reaching ceiling on closed-form benchmarks. SuperMax's independent multi-echo review provides its strongest leverage on **open-ended deliverables without a trivial self-oracle**—cross-file refactoring, visual UI/chart layout auditing, long-form technical synthesis, preventing premature mid-turn stops, and multi-round `/goal` execution.
+1. **Non-Saturated Quality Progression & Tail-Risk Compression**: Once small-instance enumeration and closed-form self-oracles are removed, mean external score rises monotonically from **`91.97 ± 11.18`** (`off`) to **`97.52 ± 2.74`** (`default`, `+5.55` pts) and **`98.35 ± 2.00`** (`deep`, `+6.38` pts), cutting cross-task standard deviation by **`5.6×`** (raising worst-task score from `76.30` to `95.97`).
+2. **Decomposing Reasoning Effort (`effort: max`) vs. Multi-Echo Review**: The `off → off-max` ablation isolates **`+5.28` pts at `1.32×` tokens** (`η = +0.28 pts / 10K eq-tok`) from top reasoning effort alone, eliminating unreviewed first-draft omissions (`ro-05` departure slack, `vl-02` above-the-fold desktop density). On top of max effort, independent Reviewer echoes provide **local-optimum escape and tighter calibration**: when an initial max-effort submission stalls (`ro-06` Echo 1 at `79.05` in `default` and `87.32` in `deep`), clean-context review rejects the local optimum and drives Echo 2 to **`100.00`**, while tightening Reviewer Calibration Error (`RCE: 11.18 → 6.04 → 5.81`).
+3. **Zero False Accepts & Zero Regressions Across All 80 Held-Out Runs**: Across both the 20 frontier runs and 60 baseline runs, pairing host `verifier_command` execution with independent clean-context review maintained **`FAR = 0.0%`** and **`ERR = 0.0%`**, with verified deterministic saturation bounding Tier 8 full-tree tokens to **`3.83×` (frontier) – `6.06×` (baseline)**.
+4. **Offline Anti-Bloat Regularization & Trajectory Diagnosis**: On the disjoint evolution suite, two LLM-proposed `+647` / `+650`-character overlays achieved `100.00` external score but inflated parent non-cached I/O tokens by **`+83.9%` to `+98.6%`** and raised `RCE` (`0.00 → 0.90–1.00`); the GEPA Pareto gate cleanly rejected both bloated candidates. Inspecting multi-frame `zstd` session logs also exposed a `600`-character truncation on Reviewer task snippets; expanding Reviewer task context to `8,000` characters cut Reviewer token share on `ct-04-rfc-trace-pack` from **`67.0%` down to `30.2%–40.6%`**.
 
 ---
 
@@ -181,15 +198,16 @@ git config core.hooksPath .githooks
 Common commands:
 
 ```sh
-npm run check          # Typecheck + 38 unit tests + server/client build + privacy scan
-npm run bench:selftest # Verify all 15 (12 held-out + 3 disjoint evo) Python scorers & disjointness
+npm run check          # Typecheck + 39 unit tests + server/client build + privacy scan
+npm run bench:selftest # Verify all 19 (16 held-out + 3 disjoint evo) Python scorers & disjointness
 npm run bench:charts   # Regenerate all 8 bilingual SVG figures in docs/assets/
 
 # Run tiered benchmarks & offline RSI (append -- --dry-run to preview execution plans)
 npm run bench:smoke    # 1 task × 2 modes (off vs default)
 npm run bench:canary   # 1 task × 4 modes (off / tier-2 / default / deep)
 npm run bench:quick    # 3 frontier domain tasks × 4 modes
-npm run bench:full     # All 12 held-out tasks × 5 modes (supports -- --concurrency 12)
+npm run bench:frontier # 4 non-saturating frontier tasks (NP-hard + Chromium CDP) × 5 modes
+npm run bench:full     # All 16 held-out tasks × 5 modes (supports -- --concurrency 12)
 npm run bench:rsi      # Offline Regularized Harness RSI over 3 disjoint evolution tasks
 ```
 
@@ -201,7 +219,7 @@ SuperMax/
 │   ├── client/        # Frosted liquid pill, upward 2/4/8 tier popover, scoped styles & i18n
 │   ├── server/        # Host entry, event projection, plan/submit tools, verifier, snapshots & reviewer
 │   └── shared/        # Shared tier constants & helpers
-├── bench/             # 12 held-out tasks, 3 disjoint evo tasks, regularized RSI engine & SVG plots
+├── bench/             # 16 held-out tasks (incl. Chromium CDP probe), 3 disjoint evo tasks & RSI engine
 ├── test/              # Unit tests & Playwright / headless E2E verification scripts
 ├── docs/              # DSH plugin detail docs (DETAIL*.md), animated WebP demos & SVG figures
 ├── locale/            # Bilingual display metadata for DSH Plugins UI (en.json / zh.json)

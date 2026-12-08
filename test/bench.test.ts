@@ -6,6 +6,7 @@ import { join, resolve } from 'node:path'
 import { zstdCompressSync } from 'node:zlib'
 import { apply as applyObserver } from '../bench/observer/index.js'
 import { collectFullTreeMetrics } from '../bench/lib/tree-metrics.mjs'
+import { probeDocumentInChromium } from '../bench/lib/chromium-dom-probe.mjs'
 import { computeOrchestrationDiagnostics, evaluateRunDeliverables, runTaskSelfTest } from '../bench/lib/scorer.mjs'
 import { aggregateBenchmarkRuns, renderMarkdownReport } from '../bench/lib/report.mjs'
 import { renderBenchmarkSummarySvg } from '../bench/lib/plot.mjs'
@@ -20,8 +21,8 @@ const BENCH_ROOT = resolve(import.meta.dirname, '..', 'bench')
 const MANIFEST = JSON.parse(readFileSync(join(BENCH_ROOT, 'manifest.json'), 'utf8'))
 const EVO_MANIFEST = JSON.parse(readFileSync(join(BENCH_ROOT, 'evo-manifest.json'), 'utf8'))
 
-test('all 12 held-out benchmark scorers and 3 disjoint evolution scorers pass --self-test ladder check', () => {
-  assert.equal(MANIFEST.tasks.length, 12)
+test('all 16 held-out benchmark scorers and 3 disjoint evolution scorers pass --self-test ladder check', () => {
+  assert.equal(MANIFEST.tasks.length, 16)
   assert.equal(EVO_MANIFEST.tasks.length, 3)
   const heldIds = new Set(MANIFEST.tasks.map((t: { id: string }) => t.id))
 
@@ -345,7 +346,30 @@ test('Route A RRSI regularizer screens leaked tokens / bloated overlays and sele
   assert.equal(frontier.some((c) => c.id === 'dominated'), false)
   assert.equal(frontier.some((c) => c.id === 'pareto-winner'), true)
 
-  const winner = selectWinningCandidate(candidates, 'base')
-  assert.equal(winner?.id, 'pareto-winner')
-  assert.equal(winner?.promoted, true)
+    const winner = selectWinningCandidate(candidates, 'base')
+    assert.equal(winner?.id, 'pareto-winner')
+    assert.equal(winner?.promoted, true)
+})
+
+test('chromium-dom-probe renders multi-viewport HTML & SVG geometry deterministically', async () => {
+  const root = mkdtempSync(join(tmpdir(), 'smx-probe-'))
+  try {
+    const htmlFile = join(root, 'sample.html')
+    writeFileSync(
+      htmlFile,
+      '<!DOCTYPE html><html><body style="margin:0"><div id="box" style="width:50%;height:40px;background:#fff;color:#111">hello</div></body></html>',
+    )
+    const res = await probeDocumentInChromium({
+      targetPath: htmlFile,
+      viewports: [
+        { name: 'wide', width: 1000, height: 600 },
+        { name: 'narrow', width: 500, height: 600 },
+      ],
+      probeExpression: '(vp) => ({ w: document.getElementById("box").getBoundingClientRect().width, vw: vp.width })',
+    })
+    assert.deepEqual(res.viewports['wide'], { w: 500, vw: 1000 })
+    assert.deepEqual(res.viewports['narrow'], { w: 250, vw: 500 })
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
 })

@@ -9,6 +9,8 @@ coverage/
 *.tsbuildinfo
 .turbo/
 .cache/
+__pycache__/
+*.py[cod]
 
 # ---- Local dev environment / machine-specific (NEVER commit) ----
 .env
