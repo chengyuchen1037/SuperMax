@@ -58,6 +58,12 @@ Override options under `id: supermax` in your profile `cordis.patch.yml`:
     passScore: 8.5
 ```
 
+## Visual Showcase: Procedural Three.js Mascot-on-Bicycle
+
+![SuperMax 4-Tier Procedural Three.js Mascot-on-Bicycle Animated Showcase](assets/mascot-bicycle-showcase.en.webp)
+
+Evaluated in an isolated sandbox using the same chibi whale-maid mascot reference and identical prompt (strictly forbidding SVG, 2D Canvas, external 3D models, and pre-rendered animations) across `OFF / Tier 2 / Tier 4 / Tier 8`: all four offline single-file HTML deliverables pass headless Chromium WebGL verification with **0 errors and 35/35 animated frames**, scale interactive UI controls monotonically (**`4 → 6 → 8 → 9`**), and demonstrate concrete independent-review refinements from Echo 1 (`7.49/10` on Tier 2; `7.45/10` on Tier 8) into Echo 2.
+
 ## Quantitative Benchmark Suite & Sandbox Verification
 
 ![Quantitative Benchmark & Disjoint RSI Suite](assets/benchmark-suite.en.svg)

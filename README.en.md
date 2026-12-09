@@ -10,7 +10,7 @@
 
 [简体中文](README.md) · **English**
 
-[Why SuperMax](#why-supermax) · [Dual-Loop Architecture](#dual-loop-architecture--workflow) · [Benchmark & Empirical Results](#benchmark-suite--empirical-results) · [Research Lineage & References](#research-lineage--references) · [Quick Start](#quick-start) · [Configuration](#configuration) · [Development](#development)
+[Why SuperMax](#why-supermax) · [Dual-Loop Architecture](#dual-loop-architecture--workflow) · [Visual Showcase](#visual-showcase-procedural-threejs-mascot-on-bicycle) · [Benchmark & Empirical Results](#benchmark-suite--empirical-results) · [Research Lineage & References](#research-lineage--references) · [Quick Start](#quick-start) · [Configuration](#configuration) · [Development](#development)
 
 </div>
 
@@ -49,6 +49,40 @@ Standard single-turn chat optimizes for fast first-draft answers, which can leav
 - **Automatic Top Reasoning Effort & Restore**: Dynamically selects the highest reasoning tier supported by the active model adapter (e.g. `Max`), preserves it across mid-session model switches, and restores the prior setting when turned OFF.
 - **Executable Verifier Ratchet & Ephemeral Snapshot Safety**: `supermax_submit` runs optional non-destructive `verifier_command` checks in the workspace before spawning the Reviewer Subagent; Best-of-Echo snapshots live strictly under the OS temp directory and are cleaned up automatically at turn end, leaving zero untracked files in the workspace.
 - **Durable Event-Projected State**: Toggle state, selected `2 / 4 / 8` preference, and Echo trajectory are folded from standard `dsh` events via `sessionProjections`, surviving page reloads, session `resume`, and `fork`.
+
+---
+
+## Visual Showcase: Procedural Three.js Mascot-on-Bicycle
+
+Inspired by the classic *"Pelican riding a bicycle"* visual benchmark, we tested `dsh` (`DeepSeek-V4.1-Flash`) inside an isolated Linux virtualization sandbox using the same chibi blue whale-maid mascot reference ([`showcase/reference.jpg`](showcase/reference.jpg)) and an identical prompt requiring a **100% procedural Three.js** interactive 3D riding scene—strictly forbidding SVG, 2D Canvas, external 3D models, and pre-rendered animations—across **`OFF` / `Tier 2` / `Tier 4` / `Tier 8`** with zero manual post-edits:
+
+![SuperMax 4-Tier Procedural Three.js Mascot-on-Bicycle Animated Showcase](docs/assets/mascot-bicycle-showcase.en.webp)
+
+> **Interactive 3D Comparison**: All four **unmodified offline single-file HTMLs** and an interactive comparison studio live under [`showcase/`](showcase/)—open [`showcase/index.html`](showcase/index.html) locally in any modern browser to orbit each live WebGL scene, compare two tiers side by side, or browse the high-resolution static comparison grid ([`docs/assets/mascot-bicycle-grid.en.webp`](docs/assets/mascot-bicycle-grid.en.webp)).
+
+<details>
+<summary>Expand exact shared prompt & headless Chromium verification checks</summary>
+
+The verbatim prompt issued to all four isolated workspaces (each containing only `reference.jpg`, instructed to inspect it via `read_image` and write `index.html`):
+
+> 使用 Three.js 创建一个精致、可交互的 3D 网页场景：一只我图片中所展示女角色正在骑自行车。
+>
+> 女角色、自行车、环境、动画、灯光、摄像机和交互均通过程序实现。女角色需要真实地骑自行车，并具有协调的腿部、脚踏、车轮和身体运动。
+>
+> 不要使用 SVG、2D Canvas、外部 3D 模型或预渲染动画。
+>
+> 最终输出一个可以直接在现代浏览器中运行的完整 HTML 文件。
+
+- **Compliance & Runtime Audit**: Every deliverable passed automated static checks and headless Chromium WebGL verification with **0 console/page errors, 0 `<svg>` elements, 0 2D Canvas / `CanvasTexture` calls, 0 external 3D models, 0 external URLs (inlined Three.js for offline execution)**, and **35/35 (100%) consecutive animated frame transitions**.
+
+</details>
+
+| Mode | Reasoning Effort | Lines | Offline Size | UI Controls | Full-Tree Non-Cached Tok | Raw Deliverable | Empirical Visual & Review Notes |
+|---|---|---:|---:|---:|---:|---|---|
+| **`off`** | `high` | 2,854 | 710 KB | 4 | 178,424 | [`showcase/off.html`](showcase/off.html) | Single-turn baseline: sunset sea and simple stone pier, rougher character proportions and minimal HUD |
+| **`tier-2`** (Tier 2) | `max` | 6,525 | 820 KB | 6 | 784,509 | [`showcase/tier-2.html`](showcase/tier-2.html) | *TIDELINE*: Echo 1 independent review scored `7.49/10` (5 defects); Echo 2 refined white balustrade promenade, hydrangea urns & sailboat |
+| **`default`** (Tier 4) | `max` | 4,573 | 822 KB | 8 | 376,992 | [`showcase/default.html`](showcase/default.html) | *Tide Song Promenade*: herringbone brick boardwalk, floral vine archway, lighthouse island, plushie in basket, dusk toggle, bell & speedometer |
+| **`deep`** (Tier 8) | `max` | 4,574 | 780 KB | 9 | 613,164 | [`showcase/deep.html`](showcase/deep.html) | *Tide Messenger*: Echo 1 review (`7.45/10`) caught 8 defects; Echo 2 fixed eye-occluding bangs, ear-fin bow, headband & blue-hour pier lighting |
 
 ---
 
@@ -222,6 +256,7 @@ SuperMax/
 ├── bench/             # 16 held-out tasks (incl. Chromium CDP probe), 3 disjoint evo tasks & RSI engine
 ├── test/              # Unit tests & Playwright / headless E2E verification scripts
 ├── docs/              # DSH plugin detail docs (DETAIL*.md), animated WebP demos & SVG figures
+├── showcase/          # 4-tier procedural Three.js mascot-on-bicycle offline HTMLs & live comparison studio
 ├── locale/            # Bilingual display metadata for DSH Plugins UI (en.json / zh.json)
 ├── scripts/           # Dual-target bundler & full-tree privacy scanner
 ├── icon.svg           # Plugin icon

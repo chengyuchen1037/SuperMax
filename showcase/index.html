@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SuperMax · 蓝鲸女仆娘骑车 3D 四档交互展示 / 4-Tier Procedural Three.js Showcase</title>
+  <style>
+    :root {
+      --bg: #FAF9F6;
+      --surface: #FFFFFF;
+      --surface-soft: #F4F1EA;
+      --border: #E8E4DC;
+      --ink: #1F1E1D;
+      --muted: #6B6660;
+      --accent: #D97757;
+      --accent-soft: rgba(217, 119, 87, 0.12);
+      --teal: #2E6F65;
+      --blue: #386C92;
+      --slate: #6E6A64;
+      --radius: 14px;
+      --shadow: 0 1px 2px rgba(31, 30, 29, 0.04), 0 8px 24px rgba(31, 30, 29, 0.04);
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+      -webkit-font-smoothing: antialiased;
+      line-height: 1.55;
+    }
+
+    .container {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 28px 24px 56px;
+    }
+
+    /* Header */
+    .hero {
+      display: flex;
+      gap: 20px;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      padding-bottom: 22px;
+      border-bottom: 1px solid var(--border);
+    }
+    .hero-left {
+      display: flex;
+      gap: 18px;
+      align-items: center;
+      min-width: 280px;
+      flex: 1;
+    }
+    .ref-card {
+      position: relative;
+      width: 82px;
+      height: 86px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      overflow: hidden;
+      flex-shrink: 0;
+      box-shadow: var(--shadow);
+    }
+    .ref-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .ref-tag {
+      position: absolute;
+      left: 50%;
+      bottom: 4px;
+      transform: translateX(-50%);
+      background: rgba(31, 30, 29, 0.86);
+      color: #FAF9F6;
+      font-size: 10px;
+      font-weight: 600;
+      padding: 1px 7px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .hero-title {
+      margin: 0 0 4px;
+      font-size: clamp(20px, 2.5vw, 26px);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .hero-sub {
+      margin: 0 0 10px;
+      color: var(--muted);
+      font-size: 13.5px;
+    }
+    .rule-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11.5px;
+      font-weight: 500;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .pill.accent {
+      background: var(--accent-soft);
+      border-color: rgba(217, 119, 87, 0.28);
+      color: #A94D2F;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 500;
+      padding: 7px 13px;
+      border-radius: 10px;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+    }
+    .btn:hover { border-color: #CFC8BC; background: #FDFCFA; }
+    .btn.active {
+      background: var(--ink);
+      color: #FAF9F6;
+      border-color: var(--ink);
+    }
+    .btn.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #FFFFFF;
+    }
+    .btn.primary:hover { background: #C86747; border-color: #C86747; }
+
+    /* Prompt drawer */
+    details.prompt-box {
+      margin-top: 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 16px;
+    }
+    details.prompt-box summary {
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    details.prompt-box summary::-webkit-details-marker { display: none; }
+    details.prompt-box pre {
+      margin: 12px 0 4px;
+      padding: 12px 14px;
+      background: var(--surface-soft);
+      border-radius: 8px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12.5px;
+      white-space: pre-wrap;
+      color: var(--ink);
+      line-height: 1.6;
+    }
+
+    /* Toolbar */
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin: 20px 0 16px;
+    }
+    .seg-group {
+      display: inline-flex;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      padding: 3px;
+      border-radius: 11px;
+      gap: 3px;
+    }
+    .seg-btn {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 13px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .seg-btn:hover { color: var(--ink); }
+    .seg-btn.active {
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: 0 1px 3px rgba(31, 30, 29, 0.08);
+    }
+
+    .tier-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #FFFFFF;
+      letter-spacing: 0.01em;
+    }
+    .badge-off { background: var(--slate); }
+    .badge-tier-2 { background: var(--blue); }
+    .badge-default { background: var(--accent); }
+    .badge-deep { background: var(--teal); }
+
+    /* Stage */
+    .stage-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+    .stage-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      background: #FCFBFA;
+    }
+    .stage-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 13px;
+    }
+    .stage-meta strong { font-weight: 600; }
+    .stage-meta span.dim { color: var(--muted); font-size: 12.5px; }
+    .iframe-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      min-height: 460px;
+      background: #18181B;
+    }
+    .iframe-wrap iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+    }
+
+    /* Compare mode */
+    .compare-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .compare-grid .iframe-wrap {
+      min-height: 380px;
+    }
+    select.tier-select {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    /* Gallery mode */
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .gallery-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.16s ease, border-color 0.16s ease;
+    }
+    .gallery-card:hover {
+      transform: translateY(-2px);
+      border-color: #D4CEC3;
+    }
+    .gallery-img-btn {
+      padding: 0;
+      border: 0;
+      background: #141417;
+      cursor: pointer;
+      position: relative;
+      aspect-ratio: 16 / 10;
+      overflow: hidden;
+      display: block;
+      width: 100%;
+    }
+    .gallery-img-btn img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .gallery-play-hint {
+      position: absolute;
+      right: 12px;
+      bottom: 12px;
+      background: rgba(31, 30, 29, 0.82);
+      color: #FAF9F6;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 999px;
+      backdrop-filter: blur(6px);
+    }
+    .gallery-body {
+      padding: 12px 15px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .gallery-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .gallery-note {
+      margin: 0;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    .gallery-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 2px;
+    }
+
+    /* Metrics Table */
+    .table-card {
+      margin-top: 24px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow-x: auto;
+      box-shadow: var(--shadow);
+    }
+    .table-title {
+      padding: 14px 18px 10px;
+      font-size: 14.5px;
+      font-weight: 700;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .table-title span.sub {
+      font-size: 12px;
+      font-weight: 400;
+      color: var(--muted);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    th, td {
+      padding: 11px 14px;
+      text-align: left;
+      border-bottom: 1px solid #F0ECE4;
+      white-space: nowrap;
+    }
+    th {
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 12px;
+      background: #FCFBFA;
+    }
+    tr:last-child td { border-bottom: 0; }
+    td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+    td.wrap { white-space: normal; min-width: 220px; color: var(--muted); font-size: 12.5px; }
+    .ok-tag {
+      color: var(--teal);
+      font-weight: 600;
+    }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 960px) {
+      .compare-grid, .gallery-grid { grid-template-columns: 1fr; }
+      .iframe-wrap { min-height: 360px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="hero">
+      <div class="hero-left">
+        <div class="ref-card">
+          <img src="reference.jpg" alt="Mascot Reference" />
+          <span class="ref-tag" data-i18n="refTag">参考原图</span>
+        </div>
+        <div>
+          <h1 class="hero-title" data-i18n="title">SuperMax 四档「蓝鲸女仆娘骑车」3D 交互展示</h1>
+          <p class="hero-sub" data-i18n="subtitle">
+            在隔离 Linux 沙箱中基于 DeepSeek-V4.1-Flash 实测生成，保留原始单文件 HTML 零手工修改，可直接拖拽旋转体验。
+          </p>
+          <div class="rule-pills">
+            <span class="pill accent">Three.js Procedural 3D</span>
+            <span class="pill" data-i18n="pNoSvg">零 SVG / 零 2D Canvas</span>
+            <span class="pill" data-i18n="pNoExt">零外部 3D 模型与外链</span>
+            <span class="pill" data-i18n="pZeroErr">无头 Chromium 零报错 · 35/35 帧动画校验</span>
+          </div>
+        </div>
+      </div>
+      <div class="hero-actions">
+        <button class="btn" id="langToggle" type="button">English</button>
+        <a class="btn" href="../README.md" data-i18n="backRepo">返回项目文档</a>
+      </div>
+    </header>
+
+    <details class="prompt-box">
+      <summary>
+        <span data-i18n="promptSummary">查看完全一致的实测提示词（四档共用，仅预置 reference.jpg）</span>
+        <span style="color:var(--muted);font-size:12px;" data-i18n="promptHint">点击展开 / 收起</span>
+      </summary>
+      <pre>使用 Three.js 创建一个精致、可交互的 3D 网页场景：一只我图片中所展示女角色正在骑自行车。
+
+女角色、自行车、环境、动画、灯光、摄像机和交互均通过程序实现。女角色需要真实地骑自行车，并具有协调的腿部、脚踏、车轮和身体运动。
+
+不要使用 SVG、2D Canvas、外部 3D 模型或预渲染动画。
+
+最终输出一个可以直接在现代浏览器中运行的完整 HTML 文件。</pre>
+    </details>
+
+    <div class="toolbar">
+      <div class="seg-group" role="tablist" aria-label="View mode">
+        <button class="seg-btn active" data-view="single" type="button" data-i18n="viewSingle">单屏实时 3D 体验</button>
+        <button class="seg-btn" data-view="compare" type="button" data-i18n="viewCompare">左右分屏实时对比</button>
+        <button class="seg-btn" data-view="gallery" type="button" data-i18n="viewGallery">四档总览画廊</button>
+      </div>
+
+      <div class="seg-group" id="singleTierBar" role="tablist" aria-label="Select tier">
+        <button class="seg-btn" data-tier="off" type="button">OFF</button>
+        <button class="seg-btn" data-tier="tier-2" type="button" data-i18n="tabT2">2 档</button>
+        <button class="seg-btn" data-tier="default" type="button" data-i18n="tabT4">4 档 · 默认</button>
+        <button class="seg-btn active" data-tier="deep" type="button" data-i18n="tabT8">8 档 · 深度</button>
+      </div>
+    </div>
+
+    <!-- Single Live View -->
+    <section id="viewSingle">
+      <div class="stage-card">
+        <div class="stage-head">
+          <div class="stage-meta" id="singleMeta"></div>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <button class="btn" id="singleReload" type="button" data-i18n="reload">重载场景</button>
+            <a class="btn primary" id="singleOpen" href="deep.html" target="_blank" rel="noopener" data-i18n="openNew">新标签页全屏打开 ↗</a>
+          </div>
+        </div>
+        <div class="iframe-wrap">
+          <iframe id="singleFrame" src="deep.html" title="Live 3D Scene"></iframe>
+        </div>
+      </div>
+    </section>
+
+    <!-- Side-by-Side Live Compare -->
+    <section id="viewCompare" class="hidden">
+      <div class="compare-grid">
+        <div class="stage-card">
+          <div class="stage-head">
+            <div style="display:flex;align-items:center;gap:8px;">
+              <select class="tier-select" id="cmpLeftSelect" aria-label="Left tier">
+                <option value="off" selected>OFF · SuperMax OFF</option>
+                <option value="tier-2">Tier 2 · ~2 Echoes</option>
+                <option value="default">Tier 4 · Default</option>
+                <option value="deep">Tier 8 · Deep</option>
+              </select>
+              <span class="dim" id="cmpLeftInfo" style="font-size:12px;color:var(--muted);"></span>
+            </div>
+            <a class="btn" id="cmpLeftOpen" href="off.html" target="_blank" rel="noopener">↗</a>
+          </div>
+          <div class="iframe-wrap">
+            <iframe id="cmpLeftFrame" src="about:blank" title="Left Comparison Scene"></iframe>
+          </div>
+        </div>
+
+        <div class="stage-card">
+          <div class="stage-head">
+            <div style="display:flex;align-items:center;gap:8px;">
+              <select class="tier-select" id="cmpRightSelect" aria-label="Right tier">
+                <option value="off">OFF · SuperMax OFF</option>
+                <option value="tier-2">Tier 2 · ~2 Echoes</option>
+                <option value="default">Tier 4 · Default</option>
+                <option value="deep" selected>Tier 8 · Deep</option>
+              </select>
+              <span class="dim" id="cmpRightInfo" style="font-size:12px;color:var(--muted);"></span>
+            </div>
+            <a class="btn" id="cmpRightOpen" href="deep.html" target="_blank" rel="noopener">↗</a>
+          </div>
+          <div class="iframe-wrap">
+            <iframe id="cmpRightFrame" src="about:blank" title="Right Comparison Scene"></iframe>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2x2 Gallery -->
+    <section id="viewGallery" class="hidden">
+      <div class="gallery-grid" id="galleryGrid"></div>
+    </section>
+
+    <!-- Verified Empirical Table -->
+    <section class="table-card">
+      <div class="table-title">
+        <span data-i18n="tableTitle">四档客观运行与合规实测记录</span>
+        <span class="sub" data-i18n="tableSub">所有数据均采自隔离 Linux 虚拟化沙箱与无头 Chromium WebGL 实测</span>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th data-i18n="thMode">对照档位</th>
+            <th data-i18n="thEffort">推理档位</th>
+            <th class="num" data-i18n="thLines">代码行数</th>
+            <th class="num" data-i18n="thSize">离线体积</th>
+            <th class="num" data-i18n="thControls">交互控件</th>
+            <th class="num" data-i18n="thTokens">全树非缓存 Token</th>
+            <th data-i18n="thCompliance">规则与动画校验</th>
+            <th data-i18n="thNotes">实测视觉与审阅观察</th>
+          </tr>
+        </thead>
+        <tbody id="metricsBody"></tbody>
+      </table>
+    </section>
+  </div>
+
+  <script>
+    const TIERS = [
+      {
+        id: 'off',
+        file: 'off.html',
+        preview: 'previews/preview-off.webp',
+        badgeClass: 'badge-off',
+        effort: 'high',
+        lines: '2,854',
+        size: '710 KB',
+        controls: 4,
+        tokens: '178,424',
+        zh: {
+          badge: 'OFF',
+          title: '关闭 SuperMax（默认思考）',
+          scene: '《鲸屿晚风》',
+          shortMeta: '2,854 行 · 710 KB · 0 轮审阅 · 4 项控件',
+          note: '单轮直出基线：夕阳海面与简版石道，基础人物比例与单车结构，交互与前景景深层次相对简洁。'
+        },
+        en: {
+          badge: 'OFF',
+          title: 'SuperMax OFF (Default Effort)',
+          scene: 'Whale-Maid Evening Ride',
+          shortMeta: '2,854 lines · 710 KB · 0 reviews · 4 controls',
+          note: 'Single-turn baseline: bare coastal strip and sunset sea, simpler character proportions and minimal HUD.'
+        }
+      },
+      {
+        id: 'tier-2',
+        file: 'tier-2.html',
+        preview: 'previews/preview-tier-2.webp',
+        badgeClass: 'badge-tier-2',
+        effort: 'max',
+        lines: '6,525',
+        size: '820 KB',
+        controls: 6,
+        tokens: '784,509',
+        zh: {
+          badge: '2 档',
+          title: 'SuperMax Tier 2（~2 轮）',
+          scene: '《TIDELINE · 向晚的潮汐》',
+          shortMeta: '6,525 行 · 820 KB · Echo 1 (7.49) → Echo 2',
+          note: '经 Echo 1 独立评审（7.49/10，5 项缺陷）驳回后在 Echo 2 精修：海滨白石栏杆、绣球花坛、远海帆船与完整车筐花束。'
+        },
+        en: {
+          badge: 'Tier 2',
+          title: 'SuperMax Tier 2 (~2 Echoes)',
+          scene: 'TIDELINE · Evening Tide',
+          shortMeta: '6,525 lines · 820 KB · Echo 1 (7.49) → Echo 2',
+          note: 'Rejected in Echo 1 (7.49/10, 5 defects) and refined in Echo 2: white balustrade promenade, hydrangea urns, sailboat, and full HUD.'
+        }
+      },
+      {
+        id: 'default',
+        file: 'default.html',
+        preview: 'previews/preview-default.webp',
+        badgeClass: 'badge-default',
+        effort: 'max',
+        lines: '4,573',
+        size: '822 KB',
+        controls: 8,
+        tokens: '376,992',
+        zh: {
+          badge: '4 档 · 默认',
+          title: 'SuperMax Tier 4（默认推荐）',
+          scene: '《潮音漫游 · 蓝汐》',
+          shortMeta: '4,573 行 · 822 KB · 8 项控件 + 码表',
+          note: '鱼骨砖海滨长廊、绣球花藤拱门与岛屿灯塔；蓝鲸耳鳍/蝴蝶结/女仆围裙还原度高，附昼夜切换、车铃、机位与速度码表。'
+        },
+        en: {
+          badge: 'Tier 4 · Default',
+          title: 'SuperMax Tier 4 (Default)',
+          scene: 'Tide Song Promenade',
+          shortMeta: '4,573 lines · 822 KB · 8 controls + dial',
+          note: 'Herringbone brick boardwalk, floral vine archway, lighthouse island, plushie in basket, dusk/night toggle, bell, and speedometer.'
+        }
+      },
+      {
+        id: 'deep',
+        file: 'deep.html',
+        preview: 'previews/preview-deep.webp',
+        badgeClass: 'badge-deep',
+        effort: 'max',
+        lines: '4,574',
+        size: '780 KB',
+        controls: 9,
+        tokens: '613,164',
+        zh: {
+          badge: '8 档 · 深度',
+          title: 'SuperMax Tier 8（深度精修）',
+          scene: '《潮汐信使 · 鲸屿女仆》',
+          shortMeta: '4,574 行 · 780 KB · Echo 1 (7.45) → Echo 2',
+          note: 'Echo 1 独立评审（7.45/10）精准检出 8 项缺陷，Echo 2 针对性修复刘海遮眼、耳鳍蝴蝶结、发箍与夕阳木栈桥光影，配 9 项精简底栏控件。'
+        },
+        en: {
+          badge: 'Tier 8 · Deep',
+          title: 'SuperMax Tier 8 (Deep)',
+          scene: 'Tide Messenger · Blue Hour',
+          shortMeta: '4,574 lines · 780 KB · Echo 1 (7.45) → Echo 2',
+          note: 'Echo 1 independent review (7.45/10) flagged 8 defects; Echo 2 fixed eye-occluding bangs, ear-fin bow, headband, and golden/blue-hour pier lighting.'
+        }
+      }
+    ];
+
+    const I18N = {
+      zh: {
+        langBtn: 'English',
+        refTag: '参考原图',
+        title: 'SuperMax 四档「蓝鲸女仆娘骑车」3D 交互展示',
+        subtitle: '在隔离 Linux 沙箱中基于 DeepSeek-V4.1-Flash 实测生成，保留原始单文件 HTML 零手工修改，可直接拖拽旋转体验。',
+        pNoSvg: '零 SVG / 零 2D Canvas',
+        pNoExt: '零外部 3D 模型与外链',
+        pZeroErr: '无头 Chromium 零报错 · 35/35 帧动画校验',
+        backRepo: '返回项目文档',
+        promptSummary: '查看完全一致的实测提示词（四档共用，仅预置 reference.jpg）',
+        promptHint: '点击展开 / 收起',
+        viewSingle: '单屏实时 3D 体验',
+        viewCompare: '左右分屏实时对比',
+        viewGallery: '四档总览画廊',
+        tabT2: '2 档',
+        tabT4: '4 档 · 默认',
+        tabT8: '8 档 · 深度',
+        reload: '重载场景',
+        openNew: '新标签页全屏打开 ↗',
+        tableTitle: '四档客观运行与合规实测记录',
+        tableSub: '所有数据均采自隔离 Linux 虚拟化沙箱与无头 Chromium WebGL 实测',
+        thMode: '对照档位',
+        thEffort: '推理档位',
+        thLines: '代码行数',
+        thSize: '离线体积',
+        thControls: '交互控件',
+        thTokens: '全树非缓存 Token',
+        thCompliance: '规则与动画校验',
+        thNotes: '实测视觉与审阅观察',
+        complianceOk: '0 报错 · 0 SVG · 0 2D · 35/35 帧动',
+        launch3d: '加载实时 3D ▶',
+        fullscreen: '全屏打开 ↗'
+      },
+      en: {
+        langBtn: '中文',
+        refTag: 'Reference',
+        title: 'SuperMax 4-Tier Procedural Three.js Mascot-on-Bicycle Showcase',
+        subtitle: 'Live-generated in an isolated Linux sandbox with DeepSeek-V4.1-Flash; unmodified offline single-file HTML deliverables ready to orbit & inspect.',
+        pNoSvg: 'Zero SVG / Zero 2D Canvas',
+        pNoExt: 'Zero External 3D Models or URLs',
+        pZeroErr: '0 Chromium Errors · 35/35 Animated Frames',
+        backRepo: 'Back to README',
+        promptSummary: 'Inspect exact shared prompt (identical across all 4 tiers with reference.jpg)',
+        promptHint: 'Toggle prompt',
+        viewSingle: 'Single Live 3D',
+        viewCompare: 'Side-by-Side Live Compare',
+        viewGallery: '4-Tier Overview Gallery',
+        tabT2: 'Tier 2',
+        tabT4: 'Tier 4 · Default',
+        tabT8: 'Tier 8 · Deep',
+        reload: 'Reload Scene',
+        openNew: 'Open Fullscreen ↗',
+        tableTitle: 'Verified Runtime, Compliance & Visual Audit',
+        tableSub: 'Measured inside an isolated Linux sandbox and headless Chromium WebGL harness',
+        thMode: 'Mode',
+        thEffort: 'Effort',
+        thLines: 'Lines',
+        thSize: 'Offline Size',
+        thControls: 'UI Controls',
+        thTokens: 'Full-Tree Non-Cached Tok',
+        thCompliance: 'Compliance & Motion',
+        thNotes: 'Empirical Visual & Review Notes',
+        complianceOk: '0 err · 0 SVG · 0 2D · 35/35 frames',
+        launch3d: 'Launch Live 3D ▶',
+        fullscreen: 'Fullscreen ↗'
+      }
+    };
+
+    let lang = (navigator.language || '').toLowerCase().startsWith('zh') ? 'zh' : 'en';
+    let activeView = 'single';
+    let activeTier = 'deep';
+    let compareLoaded = false;
+
+    const byId = (id) => document.getElementById(id);
+    const tierById = (id) => TIERS.find((t) => t.id === id) || TIERS[3];
+
+    function renderI18n() {
+      const dict = I18N[lang];
+      document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
+      byId('langToggle').textContent = dict.langBtn;
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        const k = el.getAttribute('data-i18n');
+        if (dict[k]) el.textContent = dict[k];
+      });
+      renderSingleMeta();
+      renderCompareMeta();
+      renderGallery();
+      renderTable();
+    }
+
+    function renderSingleMeta() {
+      const t = tierById(activeTier);
+      const copy = t[lang];
+      byId('singleMeta').innerHTML =
+        `<span class="tier-badge ${t.badgeClass}">${copy.badge}</span>` +
+        `<strong>${copy.title} · ${copy.scene}</strong>` +
+        `<span class="dim">${copy.shortMeta}</span>`;
+      byId('singleOpen').href = t.file;
+    }
+
+    function selectSingleTier(id) {
+      activeTier = id;
+      document.querySelectorAll('#singleTierBar .seg-btn').forEach((b) => {
+        b.classList.toggle('active', b.getAttribute('data-tier') === id);
+      });
+      const t = tierById(id);
+      byId('singleFrame').src = t.file;
+      renderSingleMeta();
+    }
+
+    function renderCompareMeta() {
+      const lt = tierById(byId('cmpLeftSelect').value);
+      const rt = tierById(byId('cmpRightSelect').value);
+      byId('cmpLeftInfo').textContent = lt[lang].shortMeta;
+      byId('cmpRightInfo').textContent = rt[lang].shortMeta;
+      byId('cmpLeftOpen').href = lt.file;
+      byId('cmpRightOpen').href = rt.file;
+    }
+
+    function syncCompareFrames() {
+      const lt = tierById(byId('cmpLeftSelect').value);
+      const rt = tierById(byId('cmpRightSelect').value);
+      if (byId('cmpLeftFrame').getAttribute('src') !== lt.file) byId('cmpLeftFrame').src = lt.file;
+      if (byId('cmpRightFrame').getAttribute('src') !== rt.file) byId('cmpRightFrame').src = rt.file;
+      compareLoaded = true;
+      renderCompareMeta();
+    }
+
+    function renderGallery() {
+      const dict = I18N[lang];
+      byId('galleryGrid').innerHTML = TIERS.map((t) => {
+        const c = t[lang];
+        return `
+          <article class="gallery-card">
+            <button class="gallery-img-btn" type="button" data-jump="${t.id}">
+              <img src="${t.preview}" alt="${c.title}" loading="lazy" />
+              <span class="gallery-play-hint">${dict.launch3d}</span>
+            </button>
+            <div class="gallery-body">
+              <div class="gallery-top">
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                  <span class="tier-badge ${t.badgeClass}">${c.badge}</span>
+                  <strong style="font-size:14px;">${c.title} · ${c.scene}</strong>
+                </div>
+                <span style="font-size:12px;color:var(--muted);">${t.lines} lines · ${t.size}</span>
+              </div>
+              <p class="gallery-note">${c.note}</p>
+              <div class="gallery-footer">
+                <span style="font-size:12px;color:var(--teal);font-weight:600;">${dict.complianceOk}</span>
+                <a class="btn" style="padding:4px 10px;font-size:12px;" href="${t.file}" target="_blank" rel="noopener">${dict.fullscreen}</a>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+      byId('galleryGrid').querySelectorAll('[data-jump]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          setView('single');
+          selectSingleTier(btn.getAttribute('data-jump'));
+        });
+      });
+    }
+
+    function renderTable() {
+      const dict = I18N[lang];
+      byId('metricsBody').innerHTML = TIERS.map((t) => {
+        const c = t[lang];
+        return `
+          <tr>
+            <td>
+              <span class="tier-badge ${t.badgeClass}" style="margin-right:6px;">${c.badge}</span>
+              <a href="${t.file}" target="_blank" rel="noopener" style="color:var(--ink);font-weight:600;text-decoration:none;">${c.scene} ↗</a>
+            </td>
+            <td><code>${t.effort}</code></td>
+            <td class="num">${t.lines}</td>
+            <td class="num">${t.size}</td>
+            <td class="num">${t.controls}</td>
+            <td class="num">${t.tokens}</td>
+            <td><span class="ok-tag">${dict.complianceOk}</span></td>
+            <td class="wrap">${c.note}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function setView(view) {
+      activeView = view;
+      document.querySelectorAll('[data-view]').forEach((b) => {
+        b.classList.toggle('active', b.getAttribute('data-view') === view);
+      });
+      byId('viewSingle').classList.toggle('hidden', view !== 'single');
+      byId('viewCompare').classList.toggle('hidden', view !== 'compare');
+      byId('viewGallery').classList.toggle('hidden', view !== 'gallery');
+      byId('singleTierBar').classList.toggle('hidden', view !== 'single');
+
+      if (view === 'compare') {
+        // Pause single iframe to free WebGL context on low-GPU devices
+        byId('singleFrame').src = 'about:blank';
+        syncCompareFrames();
+      } else if (view === 'single') {
+        if (compareLoaded) {
+          byId('cmpLeftFrame').src = 'about:blank';
+          byId('cmpRightFrame').src = 'about:blank';
+          compareLoaded = false;
+        }
+        const t = tierById(activeTier);
+        if (byId('singleFrame').getAttribute('src') !== t.file) {
+          byId('singleFrame').src = t.file;
+        }
+      } else {
+        byId('singleFrame').src = 'about:blank';
+        if (compareLoaded) {
+          byId('cmpLeftFrame').src = 'about:blank';
+          byId('cmpRightFrame').src = 'about:blank';
+          compareLoaded = false;
+        }
+      }
+    }
+
+    document.querySelectorAll('[data-view]').forEach((btn) => {
+      btn.addEventListener('click', () => setView(btn.getAttribute('data-view')));
+    });
+    document.querySelectorAll('#singleTierBar .seg-btn').forEach((btn) => {
+      btn.addEventListener('click', () => selectSingleTier(btn.getAttribute('data-tier')));
+    });
+    byId('singleReload').addEventListener('click', () => {
+      const f = byId('singleFrame');
+      f.src = tierById(activeTier).file + '?t=' + Date.now();
+    });
+    byId('cmpLeftSelect').addEventListener('change', syncCompareFrames);
+    byId('cmpRightSelect').addEventListener('change', syncCompareFrames);
+    byId('langToggle').addEventListener('click', () => {
+      lang = lang === 'zh' ? 'en' : 'zh';
+      renderI18n();
+    });
+
+    // Optional URL hash: #off / #tier-2 / #default / #deep / #compare / #gallery
+    const hash = location.hash.replace(/^#/, '');
+    if (['off', 'tier-2', 'default', 'deep'].includes(hash)) activeTier = hash;
+    renderI18n();
+    if (hash === 'compare' || hash === 'gallery') {
+      setView(hash);
+    } else {
+      selectSingleTier(activeTier);
+    }
+  </script>
+</body>
+</html>
